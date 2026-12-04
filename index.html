@@ -1,0 +1,3244 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>生成式人工智慧互動測驗與題庫精選</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Carbon Style Tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-container: #defbe6;
+      --error: #da1e28;
+      --error-container: #fff1f1;
+      --on-error: #ffffff;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts (Non-Latin zh-Hant-TW first, Mono before fallback) */
+      --font-headline: 'Noto Sans TC', 'IBM Plex Sans', sans-serif;
+      --font-body: 'Noto Sans TC', 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', 'Noto Sans TC', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* 3. Shared Foundation Tokens */
+      --positive: #198038;
+      --warning: #b28600;
+      --warning-container: #fcf4d6;
+      --focus: #0f62fe;
+
+      /* Tool Type Scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing Scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon Typography Helpers */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .zh-label {
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--on-surface-variant);
+    }
+
+    /* Header */
+    .site-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .header-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+    .site-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.2;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .site-title strong {
+      font-weight: 700;
+    }
+    .site-lede {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: var(--body-size);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    /* Carbon Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-weight: 500;
+      font-size: var(--body-size);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn--compact {
+      min-height: 40px;
+      padding: 0 var(--space-md);
+    }
+    .btn--primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      padding-right: var(--space-xl);
+    }
+    .btn--primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+    .btn--secondary {
+      background-color: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn--secondary:hover:not(:disabled) {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn--tertiary {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn--tertiary:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .btn--ghost {
+      background-color: transparent;
+      color: var(--primary);
+      border-color: transparent;
+      padding: var(--space-sm);
+    }
+    .btn--ghost:hover:not(:disabled) {
+      background-color: var(--surface-container);
+    }
+    .btn--danger-outline {
+      background-color: var(--background);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn--danger-outline:hover:not(:disabled) {
+      background-color: var(--error-container);
+    }
+    .btn--armed {
+      background-color: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Inline Status Banner */
+    .inline-notice {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      font-size: 0.875rem;
+    }
+    .inline-notice.is-visible { display: flex; }
+    .inline-notice.is-positive { border-left-color: var(--tertiary); }
+    .inline-notice.is-error { border-left-color: var(--error); }
+
+    /* Control Deck (Filter & Mode Section) */
+    .control-deck {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+    .control-deck__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.3;
+    }
+    .pool-counter {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .pool-counter strong {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Topic Filter Tabs */
+    .topic-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+    }
+    .topic-tab {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .topic-tab:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .topic-tab.is-active {
+      border-bottom: var(--indicator);
+      color: var(--on-surface);
+      font-weight: 600;
+      background-color: var(--background);
+    }
+    .topic-tab__count {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      padding: 0 var(--space-xs);
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      border-radius: var(--rounded-full);
+      line-height: 1.5;
+    }
+    .topic-tab.is-active .topic-tab__count {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .topic-desc {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Filter Form Row */
+    .filter-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .carbon-select {
+      appearance: none;
+      width: 100%;
+      height: 40px;
+      padding: 0 var(--space-xl) 0 var(--space-md);
+      background-color: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      cursor: pointer;
+      background-image: linear-gradient(45deg, transparent 50%, var(--on-surface) 50%),
+                        linear-gradient(135deg, var(--on-surface) 50%, transparent 50%);
+      background-position: calc(100% - 18px) 17px, calc(100% - 12px) 17px;
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+    }
+    .carbon-select:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .filter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Telemetry Strip (4 Metric Tiles) */
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .metric-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-bottom: 2px solid transparent;
+    }
+    .metric-tile--active {
+      border-bottom: var(--indicator);
+    }
+    .metric-tile__value {
+      font-family: var(--font-label);
+      font-size: 1.75rem;
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .metric-tile__sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Real-time Progress Bar */
+    .progress-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--surface-container-high);
+      display: flex;
+      overflow: hidden;
+    }
+    .progress-seg--correct {
+      background-color: var(--tertiary);
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .progress-seg--wrong {
+      background-color: var(--error);
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .progress-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+    }
+    .swatch--correct { background-color: var(--tertiary); }
+    .swatch--wrong { background-color: var(--error); }
+    .swatch--pending { background-color: var(--surface-container-high); }
+
+    /* Main Asymmetric Quiz Workspace (8 + 4) */
+    .quiz-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Left Question Stage */
+    .quiz-stage {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      container-type: inline-size;
+    }
+    .question-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag--neutral {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag--mono {
+      font-family: var(--font-label);
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: var(--rule);
+    }
+
+    .question-prompt {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.55;
+      margin: 0;
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+
+    /* Options List */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .option-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: var(--space-md);
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid transparent;
+      border-radius: 0;
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .option-btn:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+      border-left-color: var(--primary);
+    }
+    .option-btn:disabled {
+      cursor: default;
+    }
+    .option-key {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .option-text {
+      line-height: 1.5;
+      font-weight: 400;
+    }
+    .option-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Answered States */
+    .option-btn.is-correct {
+      background-color: var(--tertiary-container);
+      border-color: var(--tertiary);
+      border-left: 4px solid var(--tertiary);
+    }
+    .option-btn.is-correct .option-key {
+      background-color: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .option-btn.is-correct .option-badge {
+      color: var(--tertiary);
+    }
+    .option-btn.is-wrong {
+      background-color: var(--error-container);
+      border-color: var(--error);
+      border-left: 4px solid var(--error);
+    }
+    .option-btn.is-wrong .option-key {
+      background-color: var(--error);
+      color: var(--on-error);
+    }
+    .option-btn.is-wrong .option-badge {
+      color: var(--error);
+    }
+    .option-btn.is-dimmed {
+      opacity: 0.72;
+    }
+
+    /* Instant Explanation Panel */
+    .feedback-panel {
+      background-color: var(--background);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md) var(--space-lg);
+      display: none;
+      flex-direction: column;
+      gap: var(--space-md);
+      animation: fadeSlide var(--dur-short) var(--ease-out);
+    }
+    .feedback-panel.is-visible { display: flex; }
+    .feedback-panel.is-correct { border-left-color: var(--tertiary); }
+    .feedback-panel.is-wrong { border-left-color: var(--error); }
+
+    .feedback-verdict {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .feedback-verdict.is-correct { color: var(--tertiary); }
+    .feedback-verdict.is-wrong { color: var(--error); }
+
+    .feedback-summary {
+      margin: 0;
+      color: var(--on-surface);
+      max-width: 65ch;
+    }
+    .option-notes {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: var(--rule);
+    }
+    .option-notes li {
+      padding: var(--space-sm) 0;
+      border-bottom: var(--rule);
+      font-size: 0.875rem;
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: start;
+    }
+    .option-notes li:last-child { border-bottom: 0; }
+    .note-tag {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px var(--space-xs);
+      text-align: center;
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+    .note-tag--right {
+      background-color: var(--tertiary-container);
+      color: var(--tertiary);
+    }
+
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+    }
+    .stage-nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Results View */
+    .results-panel {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .results-panel.is-visible { display: flex; }
+
+    .score-hero {
+      background-color: var(--background);
+      padding: var(--space-lg);
+      border-left: 4px solid var(--primary);
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+    .score-hero__num {
+      font-family: var(--font-label);
+      font-size: 3rem;
+      font-weight: 300;
+      line-height: 1;
+      color: var(--on-surface);
+    }
+    .score-hero__unit {
+      font-size: 1rem;
+      color: var(--on-surface-variant);
+    }
+    .score-hero__title {
+      margin: 0 0 var(--space-xs) 0;
+      font-size: var(--headline-size);
+      font-weight: 600;
+    }
+    .score-hero__meta {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+    }
+
+    /* Topic Breakdown Chart */
+    .breakdown-box {
+      background-color: var(--background);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .breakdown-row {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr) 88px;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .breakdown-track {
+      height: 16px;
+      background-color: var(--surface-container);
+      position: relative;
+      border-left: 1px solid var(--outline);
+    }
+    .breakdown-fill {
+      height: 100%;
+      background-color: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .breakdown-stat {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      text-align: right;
+      color: var(--on-surface);
+    }
+
+    /* Wrong Questions Review */
+    .wrong-review-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .wrong-item {
+      background-color: var(--background);
+      padding: var(--space-md);
+      border-left: 3px solid var(--error);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .wrong-item__q {
+      font-weight: 600;
+      margin: 0;
+    }
+    .wrong-item__ans {
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin: var(--space-xs) 0;
+    }
+    .ans-bad { color: var(--error); font-weight: 500; }
+    .ans-good { color: var(--tertiary); font-weight: 600; }
+    .wrong-item__exp {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Right Sidebar: Navigator & Stats */
+    .quiz-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .side-panel {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .side-panel__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xs);
+    }
+    .side-panel__title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+      gap: var(--space-sm);
+    }
+    .nav-cell {
+      height: 44px;
+      border: 1px solid var(--outline-variant);
+      background-color: var(--background);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-cell:hover {
+      background-color: var(--surface-container-high);
+    }
+    .nav-cell.is-current {
+      border-bottom: var(--indicator);
+      border-color: var(--primary);
+      font-weight: 600;
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .nav-cell.is-correct {
+      background-color: var(--tertiary-container);
+      border-color: var(--tertiary);
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+    .nav-cell.is-wrong {
+      background-color: var(--error-container);
+      border-color: var(--error);
+      color: var(--error);
+      font-weight: 600;
+    }
+
+    .shortcut-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .shortcut-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-top: var(--rule);
+      padding-top: var(--space-xs);
+    }
+    .shortcut-list li:first-child { border-top: 0; padding-top: 0; }
+    .kbd {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      background-color: var(--background);
+      border: var(--rule);
+      padding: 1px 6px;
+      color: var(--on-surface);
+    }
+
+    /* Recent History List */
+    .history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) 0;
+      border-top: var(--rule);
+      font-size: 0.8125rem;
+    }
+    .history-item:first-child { border-top: 0; }
+    .history-empty {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Section 4: 800Q Blueprint Table */
+    .blueprint-section {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .blueprint-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .table-scroll {
+      overflow-x: auto;
+      border: var(--rule);
+    }
+    .carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    .carbon-table thead {
+      background-color: var(--surface-container-high);
+    }
+    .carbon-table th {
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      border-bottom: var(--rule);
+      white-space: nowrap;
+    }
+    .carbon-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: middle;
+    }
+    .carbon-table tbody tr:nth-child(even) {
+      background-color: var(--surface-container);
+    }
+    .carbon-table tbody tr.is-unit-selected {
+      background-color: var(--primary-container);
+    }
+    .carbon-table tfoot td {
+      background-color: var(--surface-container-high);
+      font-weight: 600;
+      border-top: 1px solid var(--outline);
+      border-bottom: 0;
+    }
+    .num-col {
+      font-family: var(--font-label);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .unit-filter-link {
+      background: transparent;
+      border: 0;
+      color: var(--primary);
+      cursor: pointer;
+      padding: var(--space-xs) 0;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .unit-filter-link:hover {
+      color: var(--primary-hover);
+    }
+
+    /* Footer Source Note */
+    .source-footer {
+      border-top: var(--rule);
+      padding: var(--space-md) 0 var(--space-lg);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Empty State */
+    .empty-state {
+      background-color: var(--background);
+      padding: var(--space-xl);
+      border-left: 3px solid var(--outline);
+      display: none;
+      flex-direction: column;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+    .empty-state.is-visible { display: flex; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Container Queries for Quiz Stage */
+    @container (max-width: 520px) {
+      .option-btn {
+        grid-template-columns: 28px minmax(0, 1fr);
+        gap: var(--space-sm);
+      }
+      .option-badge {
+        grid-column: 2;
+      }
+      .score-hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .breakdown-row {
+        grid-template-columns: 76px minmax(0, 1fr) 72px;
+        gap: var(--space-sm);
+      }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .filter-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .filter-actions {
+        grid-column: 1 / -1;
+      }
+      .telemetry-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .quiz-workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .site-header {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .filter-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .telemetry-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .control-deck, .quiz-stage {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Header -->
+    <header class="site-header">
+      <div>
+        <div class="header-eyebrow">
+          <span class="mono-label">AI-800Q BANK · INTERACTIVE QUIZ</span>
+          <span class="tag tag--neutral" id="saved-summary-tag">尚未累積測驗紀錄</span>
+        </div>
+        <h1 class="site-title">生成式人工智慧 <strong>互動測驗題庫</strong></h1>
+        <p class="site-lede">
+          依《AI 與生成式 AI 800 題題庫》八大單元藍圖設計。支援依單元主題篩選、隨機抽題洗牌、逐選項即時解析回饋、實時作答進度條與結算弱點診斷。
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn--secondary btn--compact" id="btn-export-csv" onclick="exportQuizHistoryCsv()">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>匯出測驗紀錄 CSV</span>
+        </button>
+        <button type="button" class="btn btn--danger-outline btn--compact" id="btn-reset-all" data-armed="false" onclick="handleResetHistory(this)">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <span>清除學習紀錄</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Inline Status Notice -->
+    <div class="inline-notice" id="inline-notice" role="status" aria-live="polite">
+      <span id="inline-notice-text"></span>
+      <button type="button" class="btn btn--ghost btn--compact" onclick="hideNotice()">關閉</button>
+    </div>
+
+    <!-- Section 1: Topic Filter & Quiz Setup Deck -->
+    <section class="control-deck" aria-label="題庫主題篩選與出題設定">
+      <div class="control-deck__head">
+        <div>
+          <span class="mono-label">TOPIC &amp; UNIT FILTER</span>
+          <h2 class="section-heading">依單元主題篩選與出題模式</h2>
+        </div>
+        <div class="pool-counter" id="pool-counter">
+          符合條件：<strong>32</strong> 題（全範圍題庫）
+        </div>
+      </div>
+
+      <!-- Topic Tabs -->
+      <div class="topic-tabs" role="tablist" aria-label="單元主題標籤篩選器" id="topic-tabs">
+        <button type="button" class="topic-tab is-active" role="tab" aria-selected="true" data-topic="all" onclick="selectTopicTab('all')">
+          <span>全範圍綜合測驗</span>
+          <span class="topic-tab__count" id="count-all">32</span>
+        </button>
+        <button type="button" class="topic-tab" role="tab" aria-selected="false" data-topic="基礎概念" onclick="selectTopicTab('基礎概念')">
+          <span>基礎概念</span>
+          <span class="topic-tab__count" id="count-基礎概念">8</span>
+        </button>
+        <button type="button" class="topic-tab" role="tab" aria-selected="false" data-topic="模型原理" onclick="selectTopicTab('模型原理')">
+          <span>模型原理</span>
+          <span class="topic-tab__count" id="count-模型原理">8</span>
+        </button>
+        <button type="button" class="topic-tab" role="tab" aria-selected="false" data-topic="實務操作" onclick="selectTopicTab('實務操作')">
+          <span>實務操作</span>
+          <span class="topic-tab__count" id="count-實務操作">8</span>
+        </button>
+        <button type="button" class="topic-tab" role="tab" aria-selected="false" data-topic="應用與倫理" onclick="selectTopicTab('應用與倫理')">
+          <span>應用與倫理</span>
+          <span class="topic-tab__count" id="count-應用與倫理">8</span>
+        </button>
+      </div>
+      <p class="topic-desc" id="topic-desc">
+        目前範圍：涵蓋 AI 基礎定義、神經網路與生成架構、Prompt/RAG 實務調校及倫理治理等四大主題綜合測驗。
+      </p>
+
+      <!-- Detailed Filter Controls -->
+      <div class="filter-row">
+        <div class="field-group">
+          <label class="field-label" for="select-unit">來源單元分類選單（8 大單元）</label>
+          <select class="carbon-select" id="select-unit" onchange="onFilterControlChange()">
+            <option value="all">全部 8 大單元</option>
+            <option value="1">單元 1：AI 與機器學習概論</option>
+            <option value="2">單元 2：神經網路與深度學習</option>
+            <option value="3">單元 3：生成式 AI 核心原理與架構</option>
+            <option value="4">單元 4：LLM、Prompting 與 RAG</option>
+            <option value="5">單元 5：GAN、Diffusion 與多模態生成</option>
+            <option value="6">單元 6：資料工程、模型微調與評估</option>
+            <option value="7">單元 7：生成式 AI 應用與產業實務</option>
+            <option value="8">單元 8：AI 倫理、安全與治理法規</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="select-difficulty">題目難易度</label>
+          <select class="carbon-select" id="select-difficulty" onchange="onFilterControlChange()">
+            <option value="all">全部難度（基礎＋進階）</option>
+            <option value="基礎">僅限基礎題</option>
+            <option value="進階">僅限進階題</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="select-count">本次抽題數量</label>
+          <select class="carbon-select" id="select-count" onchange="onFilterControlChange()">
+            <option value="5">5 題（快速檢測）</option>
+            <option value="8" selected>8 題（單主題標準）</option>
+            <option value="12">12 題（進階練習）</option>
+            <option value="all">全部符合題目</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="select-order">抽題與選項順序</label>
+          <select class="carbon-select" id="select-order" onchange="onFilterControlChange()">
+            <option value="random" selected>隨機抽題（題序與選項洗牌）</option>
+            <option value="sequential">依題庫編號順序</option>
+          </select>
+        </div>
+
+        <div class="filter-actions">
+          <button type="button" class="btn btn--primary btn--compact" id="btn-start-quiz" onclick="startFilteredQuiz(false)">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            <span>重新抽題開始</span>
+          </button>
+          <button type="button" class="btn btn--secondary btn--compact" id="btn-wrong-book" onclick="startWrongBookQuiz()" style="display:none;">
+            <span>練習錯題本 (<span id="wrong-book-count">0</span>)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Telemetry & Progress -->
+    <section aria-label="即時作答統計與進度條">
+      <div class="telemetry-strip">
+        <div class="metric-tile metric-tile--active">
+          <span class="mono-label">PROGRESS · 作答進度</span>
+          <div class="metric-tile__value" id="stat-progress">0 / 8</div>
+          <span class="metric-tile__sub" id="stat-progress-sub">目前第 1 題</span>
+        </div>
+        <div class="metric-tile">
+          <span class="mono-label">ACCURACY · 即時正確率</span>
+          <div class="metric-tile__value" id="stat-accuracy">—</div>
+          <span class="metric-tile__sub" id="stat-score-sub">答對 0 題・答錯 0 題</span>
+        </div>
+        <div class="metric-tile">
+          <span class="mono-label">STREAK · 連續答對</span>
+          <div class="metric-tile__value" id="stat-streak">0</div>
+          <span class="metric-tile__sub" id="stat-best-streak">本次最佳連對 0 題</span>
+        </div>
+        <div class="metric-tile">
+          <span class="mono-label">ELAPSED · 作答計時</span>
+          <div class="metric-tile__value" id="stat-timer">00:00</div>
+          <span class="metric-tile__sub" id="stat-mode-sub">隨機抽題模式</span>
+        </div>
+      </div>
+
+      <div class="progress-bar-wrap" style="margin-top: var(--space-sm);">
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+          <div class="progress-seg--correct" id="seg-correct" style="width:0%"></div>
+          <div class="progress-seg--wrong" id="seg-wrong" style="width:0%"></div>
+        </div>
+        <div class="progress-legend">
+          <div class="legend-items">
+            <span class="legend-item"><span class="swatch swatch--correct"></span>答對</span>
+            <span class="legend-item"><span class="swatch swatch--wrong"></span>答錯</span>
+            <span class="legend-item"><span class="swatch swatch--pending"></span>未作答</span>
+          </div>
+          <span id="progress-pct-text" class="mono-label">完成度 0%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Quiz Stage + Sidebar -->
+    <main class="quiz-workspace" id="quiz-workspace">
+      <!-- Left: Question Card / Results / Empty State -->
+      <section class="quiz-stage" aria-label="作答與解析主工作區">
+        <!-- Empty State -->
+        <div class="empty-state" id="empty-state">
+          <span class="mono-label">NO MATCHING QUESTIONS</span>
+          <h2 class="section-heading">目前篩選條件下沒有符合的題目</h2>
+          <p class="topic-desc">「主題標籤」與「來源單元」交集後無題目，例如單元 1 主要歸屬「基礎概念」，請放寬篩選條件或一鍵切回綜合測驗。</p>
+          <button type="button" class="btn btn--primary btn--compact" onclick="resetFiltersToAll()">重設為全範圍綜合測驗</button>
+        </div>
+
+        <!-- Active Question Card -->
+        <div id="question-view">
+          <div class="question-meta">
+            <div class="meta-tags">
+              <span class="tag tag--mono" id="q-id-badge">AI-0001</span>
+              <span class="tag" id="q-topic-badge">基礎概念</span>
+              <span class="tag tag--neutral" id="q-unit-badge">單元 1</span>
+              <span class="tag tag--neutral" id="q-diff-badge">基礎</span>
+            </div>
+            <span class="mono-label" id="q-index-label">QUESTION 01 OF 08</span>
+          </div>
+
+          <h2 class="question-prompt" id="q-prompt">題目載入中…</h2>
+
+          <div class="options-list" id="options-list" role="radiogroup" aria-label="單選題選項">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Instant Feedback Panel -->
+          <div class="feedback-panel" id="feedback-panel" aria-live="polite">
+            <div class="feedback-verdict" id="feedback-verdict"></div>
+            <p class="feedback-summary" id="feedback-summary"></p>
+            <div>
+              <span class="zh-label" style="display:block; margin-bottom: var(--space-xs);">各選項逐項解析</span>
+              <ul class="option-notes" id="option-notes"></ul>
+            </div>
+          </div>
+
+          <div class="stage-footer">
+            <div class="stage-nav-group">
+              <button type="button" class="btn btn--tertiary btn--compact" id="btn-prev-q" onclick="goPrevQuestion()">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                <span>上一題</span>
+              </button>
+              <button type="button" class="btn btn--primary btn--compact" id="btn-next-q" onclick="goNextQuestion()">
+                <span id="btn-next-label">下一題</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+            <div class="stage-nav-group">
+              <button type="button" class="btn btn--ghost btn--compact" id="btn-finish-early" onclick="finishQuiz()">
+                立即結算成績
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="results-panel" id="results-panel">
+          <div class="question-meta">
+            <span class="mono-label">ASSESSMENT REPORT · 測驗結算報告</span>
+            <span class="tag" id="res-scope-tag">全範圍綜合測驗</span>
+          </div>
+
+          <div class="score-hero">
+            <div>
+              <div class="score-hero__num"><span id="res-score">0</span><span class="score-hero__unit"> 分</span></div>
+            </div>
+            <div>
+              <h2 class="score-hero__title" id="res-grade-title">測驗完成</h2>
+              <p class="score-hero__meta" id="res-summary-meta">共 8 題，答對 0 題，耗時 00:00。</p>
+            </div>
+          </div>
+
+          <div class="breakdown-box">
+            <div style="display:flex; justify-content:space-between; align-items:baseline;">
+              <h3 class="side-panel__title">各主題正確率分布</h3>
+              <span class="mono-label">BY TOPIC (%)</span>
+            </div>
+            <div class="breakdown-list" id="res-topic-breakdown"></div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom: var(--space-sm);">
+              <h3 class="side-panel__title">錯題與未答題檢討</h3>
+              <span class="mono-label" id="res-wrong-count-label">0 ITEMS</span>
+            </div>
+            <div class="wrong-review-list" id="res-wrong-list"></div>
+          </div>
+
+          <div class="stage-footer">
+            <div class="stage-nav-group">
+              <button type="button" class="btn btn--primary btn--compact" onclick="startFilteredQuiz(false)">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                <span>再抽一組新題目</span>
+              </button>
+              <button type="button" class="btn btn--secondary btn--compact" id="btn-retry-session-wrong" onclick="retrySessionWrong()" style="display:none;">
+                <span>僅重測本次錯題</span>
+              </button>
+            </div>
+            <button type="button" class="btn btn--tertiary btn--compact" onclick="backToReviewQuestions()">
+              返回檢視作答明細
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Navigator & History -->
+      <aside class="quiz-sidebar" aria-label="題號導覽與測驗紀錄">
+        <div class="side-panel">
+          <div class="side-panel__head">
+            <h3 class="side-panel__title">題號導覽矩陣</h3>
+            <span class="mono-label" id="nav-answered-label">0 / 8</span>
+          </div>
+          <div class="nav-grid" id="nav-grid"></div>
+        </div>
+
+        <div class="side-panel">
+          <div class="side-panel__head">
+            <h3 class="side-panel__title">本回抽題主題組成</h3>
+            <span class="mono-label">MIX</span>
+          </div>
+          <div class="breakdown-list" id="session-mix-list"></div>
+        </div>
+
+        <div class="side-panel">
+          <div class="side-panel__head">
+            <h3 class="side-panel__title">最近測驗紀錄</h3>
+            <span class="mono-label">HISTORY</span>
+          </div>
+          <ul class="history-list" id="history-list">
+            <li class="history-empty">完成一次測驗後，成績與主題表現會自動保存於此。</li>
+          </ul>
+        </div>
+
+        <div class="side-panel">
+          <div class="side-panel__head">
+            <h3 class="side-panel__title">鍵盤快捷鍵</h3>
+            <span class="mono-label">KEYS</span>
+          </div>
+          <ul class="shortcut-list">
+            <li><span>選擇 A / B / C / D</span><span><span class="kbd">1</span>–<span class="kbd">4</span> 或 <span class="kbd">A</span>–<span class="kbd">D</span></span></li>
+            <li><span>切換上一題 / 下一題</span><span><span class="kbd">←</span> / <span class="kbd">→</span></span></li>
+            <li><span>作答後前往下一題</span><span><span class="kbd">Enter</span></span></li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Section 4: 800-Question Blueprint Reference Table -->
+    <section class="blueprint-section" aria-label="800 題題庫八大單元配題架構">
+      <div class="blueprint-head">
+        <div>
+          <span class="mono-label">800-QUESTION BANK BLUEPRINT</span>
+          <h2 class="section-heading">來源題庫《AI 與生成式 AI 800 題》八大單元配題架構</h2>
+        </div>
+        <span class="zh-label">點擊單元名稱即可直接篩選該單元代表題目進行演練</span>
+      </div>
+
+      <div class="table-scroll">
+        <table class="carbon-table">
+          <thead>
+            <tr>
+              <th>編號</th>
+              <th>單元名稱</th>
+              <th>對應主題分類</th>
+              <th class="num-col">基礎題 (母庫)</th>
+              <th class="num-col">進階題 (母庫)</th>
+              <th class="num-col">母庫合計</th>
+              <th class="num-col">本網站精選</th>
+            </tr>
+          </thead>
+          <tbody id="blueprint-tbody">
+            <!-- Populated by JS -->
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>合計</td>
+              <td colspan="2">八大單元完整範疇（基礎 40% / 進階 60%）</td>
+              <td class="num-col">320</td>
+              <td class="num-col">480</td>
+              <td class="num-col">800</td>
+              <td class="num-col">32</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <span>題庫架構與考點來源：AI_GenerativeAI_800Q_Bank_Draft_v1.pdf（八大單元、320 基礎／480 進階共 800 題藍圖；因原始 PDF 擷取字型編碼位移，本頁依據原題號結構與考點重新編校為清晰繁體中文）。</span>
+      <span class="mono-label">BUILD · CARBON SYSTEM · ZH-TW</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    const TOPICS = [
+      {
+        id: 'all',
+        name: '全範圍綜合測驗',
+        desc: `涵蓋 AI 基礎定義、神經網路與生成架構、Prompt/RAG 實務調校及倫理治理等四大主題綜合測驗。`
+      },
+      {
+        id: '基礎概念',
+        name: '基礎概念',
+        desc: `聚焦 AI、機器學習、深度學習、強化學習與生成式／判別式模型之核心定義與資料切分觀念。`
+      },
+      {
+        id: '模型原理',
+        name: '模型原理',
+        desc: `深入神經網路激活函數、反向傳播、Transformer 自注意力、GPT/BERT 差異與 GAN/Diffusion 原理。`
+      },
+      {
+        id: '實務操作',
+        name: '實務操作',
+        desc: `包含 Temperature 參數調校、Few-shot / CoT 提示工程、RAG 檢索增強、LoRA 微調與 RLHF 對齊實作。`
+      },
+      {
+        id: '應用與倫理',
+        name: '應用與倫理',
+        desc: `涵蓋模型幻覺、AI Agent 應用、人機協作、機密外洩風險、提示詞注入防護及歐盟 AI 法案治理。`
+      }
+    ];
+
+    const UNITS = [
+      { id: 1, code: 'UNIT 01', name: 'AI 與機器學習概論', topic: '基礎概念', basic: 32, adv: 48, total: 80 },
+      { id: 2, code: 'UNIT 02', name: '神經網路與深度學習', topic: '模型原理', basic: 36, adv: 54, total: 90 },
+      { id: 3, code: 'UNIT 03', name: '生成式 AI 核心原理與架構', topic: '基礎概念 / 模型原理', basic: 44, adv: 66, total: 110 },
+      { id: 4, code: 'UNIT 04', name: 'LLM、Prompting 與 RAG', topic: '實務操作', basic: 40, adv: 60, total: 100 },
+      { id: 5, code: 'UNIT 05', name: 'GAN、Diffusion 與多模態生成', topic: '模型原理', basic: 36, adv: 54, total: 90 },
+      { id: 6, code: 'UNIT 06', name: '資料工程、模型微調與評估', topic: '實務操作', basic: 48, adv: 72, total: 120 },
+      { id: 7, code: 'UNIT 07', name: '生成式 AI 應用與產業實務', topic: '應用與倫理', basic: 48, adv: 72, total: 120 },
+      { id: 8, code: 'UNIT 08', name: 'AI 倫理、安全與治理法規', topic: '應用與倫理', basic: 36, adv: 54, total: 90 }
+    ];
+
+    const QUESTION_BANK = [
+      /* --- 主題一：基礎概念 (8題) --- */
+      {
+        id: `AI-0008`,
+        unitId: 1,
+        unitName: `單元 1：AI 與機器學習概論`,
+        topic: `基礎概念`,
+        difficulty: `基礎`,
+        question: `關於人工智慧 (AI)、機器學習 (ML) 與深度學習 (DL) 三者之間的包含關係，下列敘述何者正確？`,
+        options: [
+          `深度學習 (DL) 的涵蓋範圍最大，包含 AI 與 ML`,
+          `人工智慧 (AI) 包含機器學習 (ML)，而機器學習又包含深度學習 (DL)`,
+          `機器學習 (ML) 與人工智慧 (AI) 是完全獨立、互不相交的兩個領域`,
+          `深度學習 (DL) 只屬於資料視覺化工具，與機器學習無關`
+        ],
+        correctIndex: 1,
+        summary: `在概念層級上呈現同心圓包含關係：AI（人工智慧）最廣，ML（機器學習）是實現 AI 的重要分支，而 DL（深度學習）則是 ML 中採用多層神經網路的子領域。`,
+        optionNotes: [
+          `錯誤：範圍順序剛好相反，DL 是最內層的子領域。`,
+          `正確：AI > ML > DL 是人工智慧學科最核心的層級架構。`,
+          `錯誤：ML 是達成 AI 能力的主要方法之一，並非互相獨立。`,
+          `錯誤：DL 屬於機器學習演算法家族，核心是多層類神經網路。`
+        ]
+      },
+      {
+        id: `AI-0019`,
+        unitId: 1,
+        unitName: `單元 1：AI 與機器學習概論`,
+        topic: `基礎概念`,
+        difficulty: `基礎`,
+        question: `區分「監督式學習 (Supervised Learning)」與「非監督式學習 (Unsupervised Learning)」最關鍵的差異為何？`,
+        options: [
+          `監督式學習一定要使用 GPU，非監督式學習只能使用 CPU`,
+          `監督式學習的訓練資料包含人工或系統標註的正確答案（標籤），非監督式學習則無標籤`,
+          `非監督式學習的預測準確率永遠高於監督式學習`,
+          `監督式學習只能處理影像資料，無法處理表格或文字資料`
+        ],
+        correctIndex: 1,
+        summary: `監督式學習依賴「輸入特徵 X + 對應標籤 Y」進行配對訓練（如分類與迴歸）；非監督式學習則從未標註資料中探索隱藏結構（如分群與降維）。`,
+        optionNotes: [
+          `錯誤：兩種學習典範皆可依模型大小選擇 CPU 或 GPU 運算。`,
+          `正確：是否有標準答案標籤 (Label) 是區分兩者的根本標準。`,
+          `錯誤：兩者解決的問題類型不同，沒有絕對的準確率高低之分。`,
+          `錯誤：監督式學習廣泛應用於表格、文字、語音與影像等各類資料。`
+        ]
+      },
+      {
+        id: `AI-0034`,
+        unitId: 1,
+        unitName: `單元 1：AI 與機器學習概論`,
+        topic: `基礎概念`,
+        difficulty: `基礎`,
+        question: `「生成式 AI (Generative AI)」與傳統「判別式 AI (Discriminative AI)」在任務本質上的主要區別為何？`,
+        options: [
+          `生成式 AI 學習資料的聯合機率分布以創造全新內容；判別式 AI 著重於學習決策邊界以進行分類或預測`,
+          `生成式 AI 只能輸出數字，判別式 AI 才能輸出圖片與文章`,
+          `判別式 AI 不需要任何訓練資料即可直接運作`,
+          `生成式 AI 與判別式 AI 演算法完全相同，只是商業行銷名詞不同`
+        ],
+        correctIndex: 0,
+        summary: `判別式模型回答「這筆資料屬於哪一類？」；生成式模型則學習資料特徵如何構成，進而從零或依條件產出文字、圖像、音訊等原創內容。`,
+        optionNotes: [
+          `正確：生成式建模聚焦內容產出，判別式聚焦邊界劃分與數值預測。`,
+          `錯誤：敘述相反，產出文字與圖像正是生成式 AI 的強項。`,
+          `錯誤：無論判別式或生成式模型，皆需大量資料進行訓練或預訓練。`,
+          `錯誤：兩者在目標函數與架構設計上有明確的數學與任務差異。`
+        ]
+      },
+      {
+        id: `AI-0052`,
+        unitId: 1,
+        unitName: `單元 1：AI 與機器學習概論`,
+        topic: `基礎概念`,
+        difficulty: `進階`,
+        question: `在機器學習典範中，「強化學習 (Reinforcement Learning, RL)」主要透過何種核心機制學得最佳行動策略？`,
+        options: [
+          `事先背誦所有人類寫好的規則庫 (Rule-based)`,
+          `代理人 (Agent) 與環境持續互動，根據行動後獲得的獎勵 (Reward) 或懲罰訊號進行試錯最佳化`,
+          `將所有資料強制壓縮成二維平面座標`,
+          `僅使用靜態歷史資料庫進行單次線性迴歸擬合`
+        ],
+        correctIndex: 1,
+        summary: `強化學習以馬可夫決策過程為基礎，Agent 在環境中觀察狀態 (State)、執行動作 (Action) 並累積長期獎勵 (Reward) 來修正策略。`,
+        optionNotes: [
+          `錯誤：人工規則庫屬於傳統專家系統，而非強化學習。`,
+          `正確：試錯互動與延遲獎勵回饋正是強化學習的核心學習機制。`,
+          `錯誤：資料降維屬於非監督式學習（如 PCA 或 t-SNE）。`,
+          `錯誤：線性迴歸屬於監督式學習，不涉及與環境的連續互動。`
+        ]
+      },
+      {
+        id: `AI-0064`,
+        unitId: 1,
+        unitName: `單元 1：AI 與機器學習概論`,
+        topic: `基礎概念`,
+        difficulty: `基礎`,
+        question: `建立機器學習模型時，常將資料集切分為「訓練集、驗證集、測試集」，其各自最正確的用途為何？`,
+        options: [
+          `三個資料集皆同時用於更新模型權重，以最大化訓練速度`,
+          `訓練集用於學習模型權重、驗證集用於調整超參數與選模、測試集用於客觀評估對未見資料的泛化能力`,
+          `測試集用來決定學習率，訓練集只用來繪製圖表`,
+          `驗證集必須與測試集完全重複，才能確保 100% 準確率`
+        ],
+        correctIndex: 1,
+        summary: `嚴格隔離訓練、驗證與測試資料是避免「資料外洩 (Data Leakage)」與過度樂觀評估模型表現的基本工程紀律。`,
+        optionNotes: [
+          `錯誤：若用測試集參與訓練，將導致評估結果嚴重失真。`,
+          `正確：三者分工明確，測試集必須留到最後一刻做公正驗收。`,
+          `錯誤：學習率屬於超參數，應透過驗證集調整，而非測試集。`,
+          `錯誤：驗證集與測試集重複會破壞最終評估的獨立性。`
+        ]
+      },
+      {
+        id: `AI-0078`,
+        unitId: 1,
+        unitName: `單元 1：AI 與機器學習概論`,
+        topic: `基礎概念`,
+        difficulty: `基礎`,
+        question: `下列哪一項敘述最能準確定義「人工智慧 (Artificial Intelligence)」的學科核心目標？`,
+        options: [
+          `僅限於製造具備人類外貌的實體機器人`,
+          `讓電腦或軟體系統能夠執行通常需要人類智慧的認知任務，例如理解語言、推理、學習與感知`,
+          `取代所有網路通訊協定與資料庫軟體`,
+          `保證電腦永遠不會發生任何硬體故障`
+        ],
+        correctIndex: 1,
+        summary: `AI 著重於賦予系統認知、學習與決策的能力，涵蓋自然語言處理、電腦視覺、規劃推理等領域，不以實體機器人外觀為必要條件。`,
+        optionNotes: [
+          `錯誤：具備人類外貌屬於人形機器人設計，並非 AI 的全部定義。`,
+          `正確：模擬與延伸人類認知與學習能力是 AI 最核心的目標。`,
+          `錯誤：網路協定與資料庫屬於傳統資訊系統基礎設施。`,
+          `錯誤：硬體容錯屬於系統可靠度工程，與 AI 定義無關。`
+        ]
+      },
+      {
+        id: `AI-0124`,
+        unitId: 1,
+        unitName: `單元 1：AI 與機器學習概論`,
+        topic: `基礎概念`,
+        difficulty: `進階`,
+        question: `當模型在「訓練集」上準確率高達 99%，但在「測試集」上準確率卻驟降至 58%（即過擬合 Overfitting），下列哪項措施最有助於改善？`,
+        options: [
+          `繼續大幅增加模型層數並延長訓練週期 (Epochs)`,
+          `增加多樣化的訓練資料（如資料增強），並導入正則化 (Regularization) 或 Dropout 機制`,
+          `移除驗證集，只看訓練集的誤差值即可`,
+          `將所有輸入特徵全部刪除，只保留單一常數`
+        ],
+        correctIndex: 1,
+        summary: `過擬合代表模型死記訓練資料中的雜訊而非規律。透過擴充資料量、資料增強、L1/L2 正則化、Dropout 或提早停止 (Early Stopping) 可提升泛化力。`,
+        optionNotes: [
+          `錯誤：增加模型複雜度與過度訓練只會讓過擬合更嚴重。`,
+          `正確：擴增資料多樣性與正則化限制模型複雜度，能有效抑制死記硬背。`,
+          `錯誤：忽視驗證與測試表現無法解決實際場景的泛化失敗。`,
+          `錯誤：刪除所有特徵會導致模型喪失預測能力，變成嚴重欠擬合。`
+        ]
+      },
+      {
+        id: `AI-0205`,
+        unitId: 3,
+        unitName: `單元 3：生成式 AI 核心原理與架構`,
+        topic: `基礎概念`,
+        difficulty: `基礎`,
+        question: `在大型語言模型 (LLM) 的運作中，關於「詞元 (Token)」的描述，下列何者正確？`,
+        options: [
+          `一個 Token 永遠嚴格等於一個完整的英文句子`,
+          `Token 是模型拆解與處理文字的基本單位，可能是一個字、詞根、子詞或標點符號；繁體中文一字常對應 1 至多個 Token`,
+          `Token 僅在影像生成模型中使用，文字模型不需切分 Token`,
+          `Token 數量愈少代表模型記憶體容量愈大`
+        ],
+        correctIndex: 1,
+        summary: `分詞器 (Tokenizer，如 BPE) 會先將原始文本轉換為 Token ID 序列；字元編碼特性使中文字元通常耗用比英文單字更多的 Token 數。`,
+        optionNotes: [
+          `錯誤：Token 是比句子更細的片段（子詞或字詞單位）。`,
+          `正確：Token 是文字進入神經網路前經過 Tokenizer 切分的基本計量單位。`,
+          `錯誤：Token 是自然語言與 LLM 最核心的輸入／輸出計費與計算單位。`,
+          `錯誤：Token 是當前序列長度單位，非模型本身的參數或記憶體上限。`
+        ]
+      },
+
+      /* --- 主題二：模型原理 (8題) --- */
+      {
+        id: `AI-0095`,
+        unitId: 2,
+        unitName: `單元 2：神經網路與深度學習`,
+        topic: `模型原理`,
+        difficulty: `基礎`,
+        question: `深度類神經網路中，隱藏層加入「激活函數 (Activation Function，例如 ReLU、GELU)」最關鍵的數學目的為何？`,
+        options: [
+          `將所有神經元權重強制歸零以節省電力`,
+          `引入非線性轉換能力，使多層網路能學習並逼近複雜的非線性關係`,
+          `自動將訓練資料翻譯成不同國家的語言`,
+          `取代損失函數 (Loss Function) 來計算最終正確率`
+        ],
+        correctIndex: 1,
+        summary: `若無非線性激活函數，無論疊加多少層矩陣乘法，數學上仍等價於單層線性變換；激活函數賦予深度網路表達複雜特徵的能力。`,
+        optionNotes: [
+          `錯誤：ReLU 僅將負值截斷為 0，並非把所有權重歸零。`,
+          `正確：打破純線性限制，讓深層堆疊真正具有學習複雜邊界的能力。`,
+          `錯誤：激活函數負責數值映射，不負責語言翻譯功能。`,
+          `錯誤：損失函數用於衡量預測誤差，與激活函數角色不同。`
+        ]
+      },
+      {
+        id: `AI-0118`,
+        unitId: 2,
+        unitName: `單元 2：神經網路與深度學習`,
+        topic: `模型原理`,
+        difficulty: `進階`,
+        question: `訓練深度神經網路時，「反向傳播演算法 (Backpropagation)」結合梯度下降法主要完成什麼工作？`,
+        options: [
+          `在推論階段將圖片還原回攝影機原始像素`,
+          `依據微積分連鎖律，從輸出層往回計算損失函數對各層權重的梯度，藉此指引參數更新方向`,
+          `隨機刪除一半的訓練資料以加速讀取`,
+          `將所有類別標籤重新打亂順序`
+        ],
+        correctIndex: 1,
+        summary: `前向傳播計算預測值與 Loss，反向傳播則高效率計算每個參數對誤差的影響梯度（∂Loss/∂W），供最佳化器（如 AdamW）更新權重。`,
+        optionNotes: [
+          `錯誤：反向傳播發生於訓練階段的參數最佳化，並非推論時還原像素。`,
+          `正確：連鎖律逐層回傳梯度是神經網路能端對端訓練的數學基石。`,
+          `錯誤：這與資料讀取無關（Dropout 是在網路層內隨機遮罩神經元）。`,
+          `錯誤：打亂標籤會破壞監督訊號，使模型無法學習。`
+        ]
+      },
+      {
+        id: `AI-0188`,
+        unitId: 3,
+        unitName: `單元 3：生成式 AI 核心原理與架構`,
+        topic: `模型原理`,
+        difficulty: `基礎`,
+        question: `2017 年 Google 提出的 Transformer 架構，相較於傳統循環神經網路 (RNN / LSTM)，最大的設計突破為何？`,
+        options: [
+          `完全拋棄循環結構，改採「自注意力機制 (Self-Attention)」實現高度平行運算並捕捉長距離語意關聯`,
+          `完全不使用矩陣運算，僅靠迴圈逐字計算`,
+          `將詞彙表大小限制在 100 個單字以內`,
+          `只適用於數值時間序列，無法處理自然語言`
+        ],
+        correctIndex: 0,
+        summary: `RNN 必須依序計算導致難以平行訓練且易發生長序列遺忘；Transformer 透過 Self-Attention 與位置編碼一次處理整段序列，奠定現代 LLM 基礎。`,
+        optionNotes: [
+          `正確：平行化訓練能力與全域長距離依賴捕捉，促成了百億參數模型的誕生。`,
+          `錯誤：這正好描述了傳統 RNN 的限制，Transformer 反而大幅依賴平行矩陣運算。`,
+          `錯誤：現代 Transformer 詞彙表通常高達數萬至十數萬個 Token。`,
+          `錯誤：Transformer 最初即是為機器翻譯與自然語言處理而設計。`
+        ]
+      },
+      {
+        id: `AI-0214`,
+        unitId: 3,
+        unitName: `單元 3：生成式 AI 核心原理與架構`,
+        topic: `模型原理`,
+        difficulty: `進階`,
+        question: `在 Transformer 的縮放點積注意力機制 (Scaled Dot-Product Attention) 中，是透過哪三個投影向量來計算詞元之間的關聯權重與資訊整合？`,
+        options: [
+          `Input (I)、Output (O)、Bias (B)`,
+          `Query (Q)、Key (K)、Value (V)`,
+          `Alpha (α)、Beta (β)、Gamma (γ)`,
+          `Mean (μ)、Variance (σ²)、Stride (S)`
+        ],
+        correctIndex: 1,
+        summary: `每個詞元會線性投影出 Q（查詢）、K（鍵）與 V（值）；透過 Q 與 K 的點積衡量相關性並經 Softmax 歸一化後，對 V 加權求和得到上下文表徵。`,
+        optionNotes: [
+          `錯誤：I/O/B 並非注意力機制的標準投影向量名稱。`,
+          `正確：Attention(Q, K, V) = softmax(QKᵀ / √d_k)V 是 Transformer 的核心公式。`,
+          `錯誤：這些希臘字母常見於批次正規化 (BatchNorm) 或機率分布參數。`,
+          `錯誤：均值與變異數為統計量，Stride 為卷積神經網路步幅參數。`
+        ]
+      },
+      {
+        id: `AI-0242`,
+        unitId: 3,
+        unitName: `單元 3：生成式 AI 核心原理與架構`,
+        topic: `模型原理`,
+        difficulty: `進階`,
+        question: `比較經典語言模型 BERT 與 GPT 系列在 Transformer 架構設計與適用任務上的差異，下列敘述何者正確？`,
+        options: [
+          `BERT 採用雙向編碼器 (Encoder) 擅長語意理解與分類；GPT 採用因果遮罩解碼器 (Decoder-only) 擅長自回歸文本生成`,
+          `GPT 只能進行英文詞性標註，無法產生連貫段落`,
+          `BERT 採用自回歸單向預測，完全看不到右側上下文`,
+          `兩者都完全不使用注意力機制`
+        ],
+        correctIndex: 0,
+        summary: `BERT 利用遮罩語言模型 (MLM) 同時觀察前後文，適合檢索與分類；GPT 則依序預測下一個 Token（Next-Token Prediction），專精生成與開放式對話。`,
+        optionNotes: [
+          `正確：Encoder 雙向理解 vs. Decoder 單向自回歸生成，是兩大模型家族的分水嶺。`,
+          `錯誤：GPT 系列正是目前開放式文本生成與對話系統的主流架構。`,
+          `錯誤：敘述正好顛倒，看不到右側上下文的是單向自回歸的 GPT。`,
+          `錯誤：BERT 與 GPT 皆建立在 Transformer 注意力機制之上。`
+        ]
+      },
+      {
+        id: `AI-0385`,
+        unitId: 5,
+        unitName: `單元 5：GAN、Diffusion 與多模態生成`,
+        topic: `模型原理`,
+        difficulty: `基礎`,
+        question: `生成對抗網路 (GAN, Generative Adversarial Network) 透過哪兩個神經網路模組的「零和博弈」相互對抗而提升生成品質？`,
+        options: [
+          `編碼器 (Encoder) 與 聚類器 (Clusterer)`,
+          `生成器 (Generator) 與 鑑別器 (Discriminator)`,
+          `分詞器 (Tokenizer) 與 索引器 (Indexer)`,
+          `壓縮器 (Compressor) 與 解壓縮器 (Decompressor)`
+        ],
+        correctIndex: 1,
+        summary: `生成器試圖從隨機雜訊合成幾可亂真的假樣本欺騙鑑別器；鑑別器則努力分辨真實資料與生成樣本，雙方交替訓練直至達到平衡。`,
+        optionNotes: [
+          `錯誤：這並非 GAN 的標準對抗架構。`,
+          `正確：Generator 與 Discriminator 的對抗訓練是 GAN 的核心思想。`,
+          `錯誤：分詞與索引常見於 NLP 與搜尋系統前處理。`,
+          `錯誤：編解碼壓縮較接近自編碼器 (Autoencoder) 概念。`
+        ]
+      },
+      {
+        id: `AI-0412`,
+        unitId: 5,
+        unitName: `單元 5：GAN、Diffusion 與多模態生成`,
+        topic: `模型原理`,
+        difficulty: `進階`,
+        question: `現代影像生成主力「擴散模型 (Diffusion Model，如 Stable Diffusion)」生成清晰圖像的核心運作原理為何？`,
+        options: [
+          `直接從硬碟資料庫搜尋現成圖片並裁剪拼貼`,
+          `訓練時學習逐步對圖片加入高斯雜訊（前向擴散），生成時從純雜訊開始透過多步反向去噪還原為清晰圖像`,
+          `只執行單一次矩陣乘法就直接輸出 4K 解析度圖像`,
+          `將所有像素強制轉為黑白線條後再人工上色`
+        ],
+        correctIndex: 1,
+        summary: `擴散模型透過馬可夫鏈逐步破壞資料結構並學習逆向去噪分布；Latent Diffusion 更將此過程移至壓縮的潛在空間 (Latent Space) 以大幅降低算力需求。`,
+        optionNotes: [
+          `錯誤：擴散模型是根據學習到的分布從雜訊合成新影像，並非圖片拼貼。`,
+          `正確：前向加噪 (Forward) + 反向去噪 (Reverse Denoising) 是擴散模型核心機制。`,
+          `錯誤：擴散模型典型特性就是需要多步驟迭代去噪（除非搭配蒸餾加速）。`,
+          `錯誤：黑白線條上色僅是特定條件控制任務（如 ControlNet 線稿控制）。`
+        ]
+      },
+      {
+        id: `AI-0440`,
+        unitId: 5,
+        unitName: `單元 5：GAN、Diffusion 與多模態生成`,
+        topic: `模型原理`,
+        difficulty: `進階`,
+        question: `多模態大型語言模型 (Multimodal LLM) 之所以能同時看懂圖片並用文字回答問題，最關鍵的架構設計為何？`,
+        options: [
+          `把圖片檔的二進位 HEX 編碼直接當成英文字母念出來`,
+          `透過視覺編碼器提取影像特徵，並經由跨模態對齊／投影模組映射至語言模型的共通語意向量空間`,
+          `先將問題寄給外部人工客服，再由人工打字回覆`,
+          `把所有文字都轉換成 MP3 音訊檔案再進行運算`
+        ],
+        correctIndex: 1,
+        summary: `多模態模型通常結合 Vision Encoder（如 ViT/CLIP）與 Projector，將圖像 Patch 轉為「視覺 Token」後與文字 Token 一併送入 LLM 解碼。`,
+        optionNotes: [
+          `錯誤：直接讀取原始檔案二進位碼無法讓模型理解高層視覺語意。`,
+          `正確：透過模態對齊 (Alignment) 將不同感官特徵統一至同一語意空間。`,
+          `錯誤：多模態推論由神經網路模型自動完成，非人工代答。`,
+          `錯誤：圖片問答不需轉為音訊即可直接進行視覺—語言融合推論。`
+        ]
+      },
+
+      /* --- 主題三：實務操作 (8題) --- */
+      {
+        id: `AI-0290`,
+        unitId: 4,
+        unitName: `單元 4：LLM、Prompting 與 RAG`,
+        topic: `實務操作`,
+        difficulty: `基礎`,
+        question: `在實務呼叫大型語言模型 API 時，調整「Temperature（溫度）」參數對生成結果會有何影響？`,
+        options: [
+          `Temperature 愈高代表伺服器 CPU 實體散熱溫度愈高`,
+          `Temperature 愈低輸出愈偏向高機率詞彙、結果較穩定確定；愈高則分布較平滑、更具創意與隨機性`,
+          `Temperature 設為 0 時，模型會拒絕回答任何問題`,
+          `調整 Temperature 會直接修改模型底層的所有預訓練權重`
+        ],
+        correctIndex: 1,
+        summary: `Temperature 用於縮放 Softmax 前的 Logits。撰寫程式、資料擷取建議設低（0–0.2）；腦力激盪、故事創作可適度調高（0.7–1.0）。`,
+        optionNotes: [
+          `錯誤：Temperature 是採樣機率分布的數學超參數，與硬體溫度無關。`,
+          `正確：低溫追求精準一致性，高溫鼓勵多樣探索與創意發想。`,
+          `錯誤：設為 0（或趨近 0）代表採貪婪解碼 (Greedy Decoding)，選出機率最高詞元。`,
+          `錯誤：Temperature 僅在推論採樣階段起作用，不會變更模型權重。`
+        ]
+      },
+      {
+        id: `AI-0305`,
+        unitId: 4,
+        unitName: `單元 4：LLM、Prompting 與 RAG`,
+        topic: `實務操作`,
+        difficulty: `基礎`,
+        question: `提示工程 (Prompt Engineering) 中的「Few-shot Prompting（少樣本提示）」是指哪種實務作法？`,
+        options: [
+          `完全不給任何說明，只輸入一個問號讓模型猜測`,
+          `在提示詞中附帶數個「輸入與對應理想輸出」的示範範例，引導模型依循相同格式與語氣作答`,
+          `每次提問時故意只輸入前三個字元`,
+          `僅能搭配影像生成模型使用，文字模型不適用`
+        ],
+        correctIndex: 1,
+        summary: `利用 LLM 的上下文學習 (In-Context Learning) 能力，給予 2–5 組範例即可大幅提升 JSON 輸出格式一致性與特定分類準確度。`,
+        optionNotes: [
+          `錯誤：不給範例直接提問稱為 Zero-shot Prompting（零樣本提示）。`,
+          `正確：透過少數高品質範例在上下文中示範任務規範，無需重新訓練。`,
+          `錯誤：截斷輸入會造成語意殘缺，並非少樣本提示技巧。`,
+          `錯誤：Few-shot 最初與最廣泛的應用正是文字型大型語言模型。`
+        ]
+      },
+      {
+        id: `AI-0322`,
+        unitId: 4,
+        unitName: `單元 4：LLM、Prompting 與 RAG`,
+        topic: `實務操作`,
+        difficulty: `進階`,
+        question: `「思維鏈 (Chain-of-Thought, CoT)」提示技巧最顯著地提升了大型語言模型在哪一類任務上的表現？`,
+        options: [
+          `單純複製貼上固定字串`,
+          `需要多步驟邏輯推理、數學計算與條件拆解的複雜問題`,
+          `縮短電腦開機時間`,
+          `將 UTF-8 編碼轉換為 ASCII`
+        ],
+        correctIndex: 1,
+        summary: `要求模型「一步一步思考 (Let's think step by step)」並寫出中間推導步驟，能降低直接跳躍到錯誤結論的機率，並強化可檢驗性。`,
+        optionNotes: [
+          `錯誤：簡單字串複製無需多步推理。`,
+          `正確：中間推導 Token 提供了額外計算空間，顯著強化算術、常識與邏輯推理。`,
+          `錯誤：提示技巧影響推論品質，與作業系統開機時間無關。`,
+          `錯誤：編碼轉換屬於確定性程式函式即可完成的任務。`
+        ]
+      },
+      {
+        id: `AI-0348`,
+        unitId: 4,
+        unitName: `單元 4：LLM、Prompting 與 RAG`,
+        topic: `實務操作`,
+        difficulty: `進階`,
+        question: `設計一套完整的「檢索增強生成 (RAG, Retrieval-Augmented Generation)」問答系統，其標準線上查詢流程順序為何？`,
+        options: [
+          `LLM 先憑空生成答案 → 再用向量資料庫刪除文件 → 最後回覆使用者`,
+          `使用者查詢向量化 → 於知識庫檢索最相關文件片段 → 將檢索結果組裝進 Prompt 上下文 → 由 LLM 綜合依據生成回答`,
+          `先對所有員工進行年度考核 → 再手動編輯 SQL 表格`,
+          `直接把整個網際網路所有網頁塞進單次模型微調`
+        ],
+        correctIndex: 1,
+        summary: `RAG 將「外部即時知識檢索」與「語言模型生成能力」結合，是企業打造低幻覺、具來源引用與權限控管知識問答系統的主流架構。`,
+        optionNotes: [
+          `錯誤：先生成再刪除文件完全違反 RAG 先檢索後生成的原則。`,
+          `正確：Embedding 檢索 → 上下文注入 (Augmentation) → 生成 (Generation) 為標準管線。`,
+          `錯誤：此選項與 RAG 技術流程無關。`,
+          `錯誤：受限於上下文長度與成本，RAG 僅檢索最相關的 Top-K 片段，亦非微調。`
+        ]
+      },
+      {
+        id: `AI-0480`,
+        unitId: 6,
+        unitName: `單元 6：資料工程、模型微調與評估`,
+        topic: `實務操作`,
+        difficulty: `基礎`,
+        question: `企業希望 AI 客服能回答每天更新的最新產品價格與規章，相較於「重新微調模型 (Fine-tuning)」，優先採用 RAG 的主要優勢為何？`,
+        options: [
+          `RAG 完全不需要任何伺服器資源`,
+          `知識可透過更新向量資料庫即時生效，無需反覆耗時重訓模型，且較容易附上引用出處降低幻覺`,
+          `RAG 可以讓模型參數自動減少 90%`,
+          `Fine-tuning 無法改變模型的說話語氣或格式`
+        ],
+        correctIndex: 1,
+        summary: `實務選型口訣：要注入「動態變動的事實知識」優先選 RAG；要調整「特定任務格式、專業語氣或內化領域技能」再考慮 Fine-tuning，兩者亦可並用。`,
+        optionNotes: [
+          `錯誤：RAG 仍需向量資料庫檢索與 LLM 推論運算資源。`,
+          `正確：低維護成本的知識即時性與可追溯來源是 RAG 最大的企業應用優勢。`,
+          `錯誤：RAG 不會縮減語言模型本身的權重參數數量。`,
+          `錯誤：調整語氣與輸出風格正是 Fine-tuning 非常擅長的事情。`
+        ]
+      },
+      {
+        id: `AI-0505`,
+        unitId: 6,
+        unitName: `單元 6：資料工程、模型微調與評估`,
+        topic: `實務操作`,
+        difficulty: `進階`,
+        question: `參數高效微調技術 LoRA (Low-Rank Adaptation) 如何在顯存有限的環境下微調百億參數大型模型？`,
+        options: [
+          `直接刪除原始模型 95% 的神經網路層`,
+          `凍結原始預訓練模型權重不更新，僅在特定線性層旁路加入可訓練的低秩分解矩陣 (A × B)`,
+          `把浮點數運算全部改成人工紙筆計算`,
+          `強制將模型輸出限制為只能回答「是」或「否」`
+        ],
+        correctIndex: 1,
+        summary: `LoRA 假設微調過程的權重變化矩陣具有低內在秩 (Low Rank)，可將可訓練參數量降至原模型的 1% 以下，大幅減少 GPU VRAM 需求並方便切換多組轉接頭。`,
+        optionNotes: [
+          `錯誤：刪除大量網路層屬於模型剪枝或破壞結構，並非 LoRA 原理。`,
+          `正確：凍結主幹＋低秩旁路適配器 (Adapter) 是 LoRA 省資源又保效果的關鍵。`,
+          `錯誤：顯然不合邏輯。`,
+          `錯誤：LoRA 微調不限制模型只能做二元是非輸出。`
+        ]
+      },
+      {
+        id: `AI-0530`,
+        unitId: 6,
+        unitName: `單元 6：資料工程、模型微調與評估`,
+        topic: `實務操作`,
+        difficulty: `進階`,
+        question: `在大型語言模型訓練的最後階段，常使用 RLHF（人類回饋強化學習）或 DPO（直接偏好最佳化），其最主要的目標為何？`,
+        options: [
+          `讓模型學會無條件同意使用者的所有違法請求`,
+          `進行價值對齊 (Alignment)，使模型輸出更符合人類對「有幫助、誠實、無害」的偏好標準`,
+          `提升鍵盤硬體的打字反應速度`,
+          `清除模型在預訓練階段學到的所有語言文法`
+        ],
+        correctIndex: 1,
+        summary: `預訓練讓模型學會「接龍預測」，監督微調 (SFT) 讓模型學會「聽懂指令」，而 RLHF / DPO 則進一步對齊人類的安全性與回覆品質偏好。`,
+        optionNotes: [
+          `錯誤：對齊的其中一大目標正是讓模型能適當拒絕有害或違法請求。`,
+          `正確：Alignment 對齊使生成結果更安全、有禮且符合人類真實需求。`,
+          `錯誤：此為模型後訓練 (Post-training) 演算法，與鍵盤硬體無關。`,
+          `錯誤：後訓練是精煉表達與安全邊界，需保留預訓練累積的語言與知識能力。`
+        ]
+      },
+      {
+        id: `AI-0562`,
+        unitId: 6,
+        unitName: `單元 6：資料工程、模型微調與評估`,
+        topic: `實務操作`,
+        difficulty: `基礎`,
+        question: `實務開發 LLM 應用時，若對話與文件總量超過模型的「上下文視窗 (Context Window)」上限，會發生什麼問題？`,
+        options: [
+          `模型會自動購買額外硬碟空間並永久擴充自身架構`,
+          `超過上限的早期對話或長文件資訊會被截斷或遭 API 拒絕請求，導致模型「遺忘」前文關鍵細節`,
+          `模型會自動將英文翻譯為法文來節省空間`,
+          `螢幕解析度會瞬間降低`
+        ],
+        correctIndex: 1,
+        summary: `Context Window 決定單次推論能容納的總 Token 上限（輸入 Prompt + 輸出 Completion）。實務上常透過摘要壓縮、滑動視窗或 RAG 檢索來管理上下文長度。`,
+        optionNotes: [
+          `錯誤：Context Window 受限於架構與 KV Cache 記憶體，不會自動無限制擴充。`,
+          `正確：Token 溢位會觸發截斷或報錯，是設計長文件分析與多輪對話時的核心限制。`,
+          `錯誤：模型不會自行變更輸出語言來縮減長度。`,
+          `錯誤：與顯示器解析度完全無關。`
+        ]
+      },
+
+      /* --- 主題四：應用與倫理 (8題) --- */
+      {
+        id: `AI-0604`,
+        unitId: 7,
+        unitName: `單元 7：生成式 AI 應用與產業實務`,
+        topic: `應用與倫理`,
+        difficulty: `基礎`,
+        question: `在生成式 AI 的企業應用情境中，「模型幻覺 (Hallucination)」具體是指什麼現象？`,
+        options: [
+          `伺服器機房因為過熱而產生光學折射`,
+          `模型以自信、流暢的語氣輸出看似合理，但實際上虛構、無根據或與事實／所附資料相矛盾的內容`,
+          `使用者因為長時間盯著螢幕產生的視覺疲勞`,
+          `模型完全沒有任何輸出、畫面一片空白`
+        ],
+        correctIndex: 1,
+        summary: `由於 LLM 本質上是依據機率預測最流暢的下一個詞元而非查詢確定事實庫，當缺乏足夠上下文時容易「一本正經地胡說八道」。`,
+        optionNotes: [
+          `錯誤：此為物理現象，非語言模型缺陷。`,
+          `正確：高流暢度伴隨事實錯誤或捏造引用，即為典型的模型幻覺問題。`,
+          `錯誤：幻覺指的是 AI 模型產出錯誤資訊的行為，非人類疲勞。`,
+          `錯誤：無輸出屬於系統逾時或空回應，而非幻覺。`
+        ]
+      },
+      {
+        id: `AI-0635`,
+        unitId: 7,
+        unitName: `單元 7：生成式 AI 應用與產業實務`,
+        topic: `應用與倫理`,
+        difficulty: `進階`,
+        question: `相較於傳統單純問答的聊天機器人，近年企業積極導入的「AI Agent（人工智慧代理）」具備哪項核心能力？`,
+        options: [
+          `只能依照固定選單點選 1、2、3 進行制式回覆`,
+          `能針對目標自主拆解規劃步驟、保存執行記憶，並主動呼叫外部工具與 API（如查資料庫、寄信）完成任務`,
+          `完全不需要任何提示詞或系統權限控管`,
+          `僅能執行文字簡繁轉換，無法串接任何系統`
+        ],
+        correctIndex: 1,
+        summary: `AI Agent 以 LLM 為推理核心（大腦），結合 Planning（規劃）、Memory（記憶）與 Tool Use（工具呼叫，如 Function Calling / MCP）實現跨系統自動化流程。`,
+        optionNotes: [
+          `錯誤：固定樹狀選單屬於傳統規則型客服機器人。`,
+          `正確：自主規劃與工具呼叫執行行動，讓 AI 從「陪聊顧問」進化為「數位執行者」。`,
+          `錯誤：Agent 具備執行外部動作的能力，反而更需要嚴格的權限與人類確認護欄。`,
+          `錯誤：串接外部 API 與軟體工具正是 Agent 的核心價值。`
+        ]
+      },
+      {
+        id: `AI-0670`,
+        unitId: 7,
+        unitName: `單元 7：生成式 AI 應用與產業實務`,
+        topic: `應用與倫理`,
+        difficulty: `基礎`,
+        question: `醫療診斷輔助、金融核貸或法律文件審查等領域導入生成式 AI 時，為何強調保留「人機協作 (Human-in-the-Loop, HITL)」機制？`,
+        options: [
+          `為了故意拖慢業務處理流程以增加人事成本`,
+          `讓 AI 負責高效率草擬與摘要，關鍵高風險決策由人類專家覆核把關，兼顧效率與問責安全`,
+          `因為法律禁止人類閱讀 AI 產出的任何文字`,
+          `AI 必須每分鐘向人類詢問一次電腦目前時間`
+        ],
+        correctIndex: 1,
+        summary: `高風險決策場景無法容忍 100% 無監督自動化可能帶來的幻覺與誤判；HITL 讓專業人員成為最終責任把關者並持續回饋改善系統。`,
+        optionNotes: [
+          `錯誤：HITL 是為了風險控管與品質保證，整體效率仍遠高於純手工作業。`,
+          `正確：結合機器速度與人類判斷及道德法律問責，是企業穩健落地的黃金原則。`,
+          `錯誤：法規反而要求高風險 AI 系統具備可解釋性與人類監督能力。`,
+          `錯誤：與時間同步完全無關。`
+        ]
+      },
+      {
+        id: `AI-0712`,
+        unitId: 8,
+        unitName: `單元 8：AI 倫理、安全與治理法規`,
+        topic: `應用與倫理`,
+        difficulty: `基礎`,
+        question: `企業員工未經授權，直接將客戶姓名、身分證字號或公司核心商業機密貼入免費公開版外部 AI 網頁服務，最主要面臨哪項資安風險？`,
+        options: [
+          `會導致公司內部 Wi-Fi 路由器實體燒毀`,
+          `機密與個人隱私資料外洩至第三方伺服器，且若未關閉紀錄或未簽署企業零資料保留協議，可能被用於未來模型訓練`,
+          `外部 AI 工具會自動幫公司申請專利保護`,
+          `貼入的資料會在傳輸過程中自動轉變為公開政府法條`
+        ],
+        correctIndex: 1,
+        summary: `消費級免費 AI 服務常預設保留對話以改善模型；企業應透過私有化部署、零資料保留 (Zero Data Retention) API 條款與 DLP 防資料外洩機制管控。`,
+        optionNotes: [
+          `錯誤：不會造成網路硬體設備物理損壞。`,
+          `正確：敏感資料外洩與未經同意進入外部訓練語料庫，是企業資安政策最嚴格禁止的行為。`,
+          `錯誤：公開揭露反而可能喪失技術秘密或專利新穎性。`,
+          `錯誤：資料不會轉換為政府法條。`
+        ]
+      },
+      {
+        id: `AI-0734`,
+        unitId: 8,
+        unitName: `單元 8：AI 倫理、安全與治理法規`,
+        topic: `應用與倫理`,
+        difficulty: `進階`,
+        question: `在生成式 AI 資安防護中，「提示詞注入攻擊 (Prompt Injection)」屬於哪一種安全威脅？`,
+        options: [
+          `硬體工程師忘記插上電源線`,
+          `攻擊者透過惡意輸入或外部文件中的隱藏指令，誘導模型忽略開發者設定的系統規則並執行越權動作或洩漏資訊`,
+          `資料庫因為電力中斷而自動關機`,
+          `正常使用者禮貌地請模型協助翻譯英文文件`
+        ],
+        correctIndex: 1,
+        summary: `LLM 難以嚴格區分「系統指令」與「待處理資料」，因此容易遭受直接或間接（如網頁／郵件隱藏字）的 Prompt Injection，需搭配輸入過濾與最小權限原則防禦。`,
+        optionNotes: [
+          `錯誤：此為人為硬體疏失，非軟體資安攻擊。`,
+          `正確：挾持模型指令控制權以繞過安全限制或竊取資料，是 OWASP LLM Top 10 首要風險。`,
+          `錯誤：電力中斷屬於基礎設施可用性問題。`,
+          `錯誤：正常翻譯請求不具任何惡意越權意圖。`
+        ]
+      },
+      {
+        id: `AI-0755`,
+        unitId: 8,
+        unitName: `單元 8：AI 倫理、安全與治理法規`,
+        topic: `應用與倫理`,
+        difficulty: `基礎`,
+        question: `若用於訓練招募篩選或信用評分模型的歷史資料本身隱含性別、年齡或族群刻板印象，AI 系統最容易衍生何種倫理問題？`,
+        options: [
+          `演算法偏見 (Algorithmic Bias)，在預測或生成內容中複製甚至放大對特定群體的不公平歧視`,
+          `模型運算速度會突然加快十倍`,
+          `電腦螢幕會自動切換為高對比護眼模式`,
+          `模型會自動修正所有人類社會的歷史偏見`
+        ],
+        correctIndex: 0,
+        summary: `所謂「Garbage in, garbage out」，模型會從訓練語料統計規律中忠實吸收潛藏偏見；因此需進行資料去偏、公平性稽核與紅隊測試 (Red Teaming)。`,
+        optionNotes: [
+          `正確：未經檢視的歷史資料偏見會透過模型規模化放大，造成實質歧視傷害。`,
+          `錯誤：資料偏見不會讓硬體運算變快。`,
+          `錯誤：與顯示模式設定無關。`,
+          `錯誤：沒有人為干預與對齊，模型反而會延續既有偏見，不會自動矯正。`
+        ]
+      },
+      {
+        id: `AI-0778`,
+        unitId: 8,
+        unitName: `單元 8：AI 倫理、安全與治理法規`,
+        topic: `應用與倫理`,
+        difficulty: `進階`,
+        question: `面對擬真度極高的 AI 生成影像與聲音可能被濫用於深偽 (Deepfake) 詐騙或假訊息，產業界常見的技術溯源治理手段為何？`,
+        options: [
+          `全面禁止所有網際網路上的圖片上傳功能`,
+          `導入不可見數位浮水印、內容來源與真實性標準（如 C2PA 數位簽章憑證）及強制標示 AI 生成揭露`,
+          `要求所有使用者必須親自到場手繪圖片`,
+          `將所有照片壓縮到無法辨識人臉的 4x4 像素`
+        ],
+        correctIndex: 1,
+        summary: `結合「生成端嵌入浮水印與 C2PA 元資料簽章」以及「平台端明確揭露標示」，能在不阻礙合法創作的前提下提升合成內容的可追溯性。`,
+        optionNotes: [
+          `錯誤：全面禁用不符合數位社會實際運作需求。`,
+          `正確：內容來源認證 (Content Provenance) 與浮水印是國際主流的技術治理標準。`,
+          `錯誤：不切實際。`,
+          `錯誤：過度破壞畫質會使影像失去正常使用價值。`
+        ]
+      },
+      {
+        id: `AI-0796`,
+        unitId: 8,
+        unitName: `單元 8：AI 倫理、安全與治理法規`,
+        topic: `應用與倫理`,
+        difficulty: `進階`,
+        question: `全球首部具全面法律約束力的歐盟《人工智慧法案》(EU AI Act)，主要採用何種邏輯對 AI 系統進行監管？`,
+        options: [
+          `對所有 AI 程式一律處以高額罰款，不論用途為何`,
+          `採用「風險分級監管架構」：禁止不可接受風險、對高風險系統課以嚴格合規義務、並對通用型 AI 與生成式內容要求透明度`,
+          `僅監管開源軟體，完全豁免所有商業封閉模型`,
+          `只規範實體玩具機器人，不管制任何軟體演算法`
+        ],
+        correctIndex: 1,
+        summary: `EU AI Act 依用途情境區分為「不可接受風險（禁止，如社會評分）」、「高風險（醫療/招募/執法等需嚴格評估）」、「有限風險（須透明度揭露）」與「極低風險」。`,
+        optionNotes: [
+          `錯誤：法案鼓勵負責任創新，低風險應用（如垃圾郵件過濾）幾乎不受額外限制。`,
+          `正確：風險為本 (Risk-based Approach) 是歐盟 AI 法案最核心的治理精神。`,
+          `錯誤：商業大型基礎模型與高風險系統反而是法案重點規範對象。`,
+          `錯誤：法案主要管制提供特定高風險或通用能力之 AI 系統與軟體。`
+        ]
+      }
+    ];
+
+    /* Runtime State */
+    const appState = {
+      selectedTopic: 'all',
+      selectedUnit: 'all',
+      selectedDifficulty: 'all',
+      selectedCount: '8',
+      selectedOrder: 'random',
+      sessionQuestions: [],
+      currentIndex: 0,
+      answers: {}, // { questionId: { selectedOriginalIdx, isCorrect } }
+      isFinished: false,
+      streak: 0,
+      bestStreak: 0,
+      elapsedSeconds: 0,
+      timerHandle: null,
+      wrongBookIds: [],
+      history: [] // [{ dateStr, scopeLabel, score, correct, total, durationSec, topicBreakdown }]
+    };
+
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    /* Utility: Fisher-Yates Shuffle */
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      const mm = m < 10 ? `0${m}` : `${m}`;
+      const ss = s < 10 ? `0${s}` : `${s}`;
+      return `${mm}:${ss}`;
+    }
+
+    function showNotice(text, tone) {
+      const box = document.getElementById('inline-notice');
+      const span = document.getElementById('inline-notice-text');
+      if (!box || !span) return;
+      span.textContent = text;
+      box.className = 'inline-notice is-visible';
+      if (tone === 'positive') box.classList.add('is-positive');
+      if (tone === 'error') box.classList.add('is-error');
+    }
+
+    function hideNotice() {
+      const box = document.getElementById('inline-notice');
+      if (box) box.classList.remove('is-visible');
+    }
+
+    /* Filter Logic */
+    function getFilteredPool() {
+      return QUESTION_BANK.filter(function(q) {
+        if (appState.selectedTopic !== 'all' && q.topic !== appState.selectedTopic) return false;
+        if (appState.selectedUnit !== 'all' && String(q.unitId) !== String(appState.selectedUnit)) return false;
+        if (appState.selectedDifficulty !== 'all' && q.difficulty !== appState.selectedDifficulty) return false;
+        return true;
+      });
+    }
+
+    function updateFilterPreview() {
+      const pool = getFilteredPool();
+      const counterEl = document.getElementById('pool-counter');
+      if (counterEl) {
+        const scopeName = appState.selectedTopic === 'all' ? '全範圍綜合' : appState.selectedTopic;
+        counterEl.innerHTML = `符合條件：<strong>${pool.length}</strong> 題（${scopeName}）`;
+      }
+
+      const topicObj = TOPICS.find(function(t) { return t.id === appState.selectedTopic; });
+      const descEl = document.getElementById('topic-desc');
+      if (descEl && topicObj) {
+        descEl.textContent = topicObj.desc;
+      }
+
+      /* Highlight selected unit row in blueprint table */
+      const rows = document.querySelectorAll('#blueprint-tbody tr');
+      rows.forEach(function(tr) {
+        const uid = tr.getAttribute('data-unit-id');
+        if (appState.selectedUnit !== 'all' && String(uid) === String(appState.selectedUnit)) {
+          tr.classList.add('is-unit-selected');
+        } else {
+          tr.classList.remove('is-unit-selected');
+        }
+      });
+    }
+
+    function selectTopicTab(topicId) {
+      appState.selectedTopic = topicId;
+      const tabs = document.querySelectorAll('#topic-tabs .topic-tab');
+      tabs.forEach(function(tab) {
+        const isMatch = tab.getAttribute('data-topic') === topicId;
+        tab.classList.toggle('is-active', isMatch);
+        tab.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+      });
+
+      /* If current unit filter conflicts with chosen topic, gently reset unit filter to all so user isn't stuck with 0 */
+      if (topicId !== 'all' && appState.selectedUnit !== 'all') {
+        const pool = getFilteredPool();
+        if (pool.length === 0) {
+          appState.selectedUnit = 'all';
+          const unitSelect = document.getElementById('select-unit');
+          if (unitSelect) unitSelect.value = 'all';
+          showNotice(`已為您自動重設「來源單元」為全部單元，以顯示「${topicId}」主題的所有試題。`, 'positive');
+        }
+      }
+
+      updateFilterPreview();
+      startFilteredQuiz(false);
+    }
+
+    function filterByBlueprintUnit(unitId) {
+      appState.selectedTopic = 'all';
+      appState.selectedUnit = String(unitId);
+
+      const tabs = document.querySelectorAll('#topic-tabs .topic-tab');
+      tabs.forEach(function(tab) {
+        const isMatch = tab.getAttribute('data-topic') === 'all';
+        tab.classList.toggle('is-active', isMatch);
+        tab.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+      });
+
+      const unitSelect = document.getElementById('select-unit');
+      if (unitSelect) unitSelect.value = String(unitId);
+
+      updateFilterPreview();
+      startFilteredQuiz(false);
+
+      const workspace = document.getElementById('quiz-workspace');
+      if (workspace) workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const unitInfo = UNITS.find(function(u) { return u.id === Number(unitId); });
+      if (unitInfo) {
+        showNotice(`已切換至「單元 ${unitInfo.id}：${unitInfo.name}」精選題組。`, 'positive');
+      }
+    }
+
+    function onFilterControlChange() {
+      const unitEl = document.getElementById('select-unit');
+      const diffEl = document.getElementById('select-difficulty');
+      const countEl = document.getElementById('select-count');
+      const orderEl = document.getElementById('select-order');
+
+      if (unitEl) appState.selectedUnit = unitEl.value;
+      if (diffEl) appState.selectedDifficulty = diffEl.value;
+      if (countEl) appState.selectedCount = countEl.value;
+      if (orderEl) appState.selectedOrder = orderEl.value;
+
+      updateFilterPreview();
+      startFilteredQuiz(false);
+    }
+
+    function resetFiltersToAll() {
+      appState.selectedTopic = 'all';
+      appState.selectedUnit = 'all';
+      appState.selectedDifficulty = 'all';
+      appState.selectedCount = '8';
+
+      const unitEl = document.getElementById('select-unit');
+      const diffEl = document.getElementById('select-difficulty');
+      const countEl = document.getElementById('select-count');
+      if (unitEl) unitEl.value = 'all';
+      if (diffEl) diffEl.value = 'all';
+      if (countEl) countEl.value = '8';
+
+      selectTopicTab('all');
+      hideNotice();
+    }
+
+    /* Build Quiz Session */
+    function buildSessionQuestion(rawQ, shuffleOptions) {
+      const optionIndices = [0, 1, 2, 3];
+      const displayOrder = shuffleOptions ? shuffleArray(optionIndices) : optionIndices;
+      return {
+        raw: rawQ,
+        displayOrder: displayOrder // displayIdx -> originalIdx
+      };
+    }
+
+    function startFilteredQuiz(fromRestore) {
+      const pool = getFilteredPool();
+      if (!fromRestore) {
+        const isRandom = appState.selectedOrder === 'random';
+        const ordered = isRandom ? shuffleArray(pool) : pool.slice();
+        const limit = appState.selectedCount === 'all' ? ordered.length : Math.min(Number(appState.selectedCount), ordered.length);
+        const picked = ordered.slice(0, limit);
+
+        appState.sessionQuestions = picked.map(function(q) {
+          return buildSessionQuestion(q, isRandom);
+        });
+        appState.currentIndex = 0;
+        appState.answers = {};
+        appState.isFinished = false;
+        appState.streak = 0;
+        appState.bestStreak = 0;
+        appState.elapsedSeconds = 0;
+        restartTimer();
+        persistAppState();
+      }
+      renderQuizAll();
+    }
+
+    function startWrongBookQuiz() {
+      if (!appState.wrongBookIds || appState.wrongBookIds.length === 0) {
+        showNotice(`目前錯題本沒有待複習的題目。`, 'positive');
+        return;
+      }
+      const wrongPool = QUESTION_BANK.filter(function(q) {
+        return appState.wrongBookIds.indexOf(q.id) !== -1;
+      });
+      const isRandom = appState.selectedOrder === 'random';
+      const ordered = isRandom ? shuffleArray(wrongPool) : wrongPool.slice();
+      appState.sessionQuestions = ordered.map(function(q) {
+        return buildSessionQuestion(q, isRandom);
+      });
+      appState.currentIndex = 0;
+      appState.answers = {};
+      appState.isFinished = false;
+      appState.streak = 0;
+      appState.bestStreak = 0;
+      appState.elapsedSeconds = 0;
+      restartTimer();
+      showNotice(`已載入錯題本共 ${appState.sessionQuestions.length} 題進行針對性複習。`, 'positive');
+      persistAppState();
+      renderQuizAll();
+    }
+
+    function retrySessionWrong() {
+      const wrongQs = [];
+      appState.sessionQuestions.forEach(function(item) {
+        const ans = appState.answers[item.raw.id];
+        if (!ans || !ans.isCorrect) {
+          wrongQs.push(item.raw);
+        }
+      });
+      if (wrongQs.length === 0) return;
+      const isRandom = appState.selectedOrder === 'random';
+      const ordered = isRandom ? shuffleArray(wrongQs) : wrongQs;
+      appState.sessionQuestions = ordered.map(function(q) {
+        return buildSessionQuestion(q, isRandom);
+      });
+      appState.currentIndex = 0;
+      appState.answers = {};
+      appState.isFinished = false;
+      appState.streak = 0;
+      appState.bestStreak = 0;
+      appState.elapsedSeconds = 0;
+      restartTimer();
+      persistAppState();
+      renderQuizAll();
+    }
+
+    /* Timer */
+    function restartTimer() {
+      if (appState.timerHandle) {
+        clearInterval(appState.timerHandle);
+        appState.timerHandle = null;
+      }
+      updateTimerDisplay();
+      if (appState.sessionQuestions.length > 0 && !appState.isFinished) {
+        appState.timerHandle = setInterval(function() {
+          if (!appState.isFinished) {
+            appState.elapsedSeconds += 1;
+            updateTimerDisplay();
+          }
+        }, 1000);
+      }
+    }
+
+    function stopTimer() {
+      if (appState.timerHandle) {
+        clearInterval(appState.timerHandle);
+        appState.timerHandle = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById('stat-timer');
+      if (el) el.textContent = formatTime(appState.elapsedSeconds);
+    }
+
+    /* Answering & Navigation */
+    function submitOption(displayIdx) {
+      if (appState.isFinished) return;
+      const item = appState.sessionQuestions[appState.currentIndex];
+      if (!item) return;
+      const q = item.raw;
+
+      /* Prevent changing once answered */
+      if (appState.answers[q.id]) return;
+
+      const selectedOrigIdx = item.displayOrder[displayIdx];
+      const isCorrect = selectedOrigIdx === q.correctIndex;
+
+      appState.answers[q.id] = {
+        selectedOriginalIdx: selectedOrigIdx,
+        isCorrect: isCorrect
+      };
+
+      if (isCorrect) {
+        appState.streak += 1;
+        if (appState.streak > appState.bestStreak) {
+          appState.bestStreak = appState.streak;
+        }
+        /* Remove from wrongBook if mastered */
+        const wbIdx = appState.wrongBookIds.indexOf(q.id);
+        if (wbIdx !== -1) {
+          appState.wrongBookIds.splice(wbIdx, 1);
+        }
+      } else {
+        appState.streak = 0;
+        if (appState.wrongBookIds.indexOf(q.id) === -1) {
+          appState.wrongBookIds.push(q.id);
+        }
+      }
+
+      persistAppState();
+      renderQuizAll();
+    }
+
+    function jumpToQuestion(idx) {
+      if (idx < 0 || idx >= appState.sessionQuestions.length) return;
+      appState.isFinished = false;
+      appState.currentIndex = idx;
+      renderQuizAll();
+    }
+
+    function goPrevQuestion() {
+      if (appState.currentIndex > 0) {
+        appState.currentIndex -= 1;
+        renderQuizAll();
+      }
+    }
+
+    function goNextQuestion() {
+      if (appState.currentIndex < appState.sessionQuestions.length - 1) {
+        appState.currentIndex += 1;
+        renderQuizAll();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function backToReviewQuestions() {
+      appState.isFinished = false;
+      renderQuizAll();
+    }
+
+    function finishQuiz() {
+      if (appState.sessionQuestions.length === 0) return;
+      stopTimer();
+      appState.isFinished = true;
+
+      const total = appState.sessionQuestions.length;
+      let correct = 0;
+      const topicStats = {};
+      ['基礎概念', '模型原理', '實務操作', '應用與倫理'].forEach(function(t) {
+        topicStats[t] = { correct: 0, total: 0 };
+      });
+
+      appState.sessionQuestions.forEach(function(item) {
+        const q = item.raw;
+        const ans = appState.answers[q.id];
+        if (!topicStats[q.topic]) topicStats[q.topic] = { correct: 0, total: 0 };
+        topicStats[q.topic].total += 1;
+        if (ans && ans.isCorrect) {
+          correct += 1;
+          topicStats[q.topic].correct += 1;
+        }
+      });
+
+      const score = Math.round((correct / total) * 100);
+      const now = new Date();
+      const pad = function(n) { return n < 10 ? `0${n}` : `${n}`; };
+      const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const scopeLabel = appState.selectedUnit !== 'all'
+        ? `單元 ${appState.selectedUnit}`
+        : (appState.selectedTopic === 'all' ? '全範圍綜合' : appState.selectedTopic);
+
+      appState.history.unshift({
+        dateStr: dateStr,
+        scopeLabel: scopeLabel,
+        score: score,
+        correct: correct,
+        total: total,
+        durationSec: appState.elapsedSeconds,
+        topicStats: topicStats
+      });
+      if (appState.history.length > 10) {
+        appState.history = appState.history.slice(0, 10);
+      }
+
+      persistAppState();
+      renderQuizAll();
+    }
+
+    /* Rendering */
+    function renderQuizAll() {
+      renderTelemetry();
+      renderWrongBookButton();
+      renderSidebar();
+      renderHistoryList();
+      renderSavedSummaryTag();
+
+      const emptyEl = document.getElementById('empty-state');
+      const qViewEl = document.getElementById('question-view');
+      const resEl = document.getElementById('results-panel');
+
+      if (!emptyEl || !qViewEl || !resEl) return;
+
+      if (appState.sessionQuestions.length === 0) {
+        emptyEl.classList.add('is-visible');
+        qViewEl.style.display = 'none';
+        resEl.classList.remove('is-visible');
+        return;
+      }
+
+      emptyEl.classList.remove('is-visible');
+
+      if (appState.isFinished) {
+        qViewEl.style.display = 'none';
+        resEl.classList.add('is-visible');
+        renderResultsPanel();
+      } else {
+        resEl.classList.remove('is-visible');
+        qViewEl.style.display = 'block';
+        renderQuestionCard();
+      }
+    }
+
+    function renderTelemetry() {
+      const total = appState.sessionQuestions.length;
+      let answeredCount = 0;
+      let correctCount = 0;
+      let wrongCount = 0;
+
+      appState.sessionQuestions.forEach(function(item) {
+        const ans = appState.answers[item.raw.id];
+        if (ans) {
+          answeredCount += 1;
+          if (ans.isCorrect) correctCount += 1;
+          else wrongCount += 1;
+        }
+      });
+
+      const progressEl = document.getElementById('stat-progress');
+      const progressSubEl = document.getElementById('stat-progress-sub');
+      const accuracyEl = document.getElementById('stat-accuracy');
+      const scoreSubEl = document.getElementById('stat-score-sub');
+      const streakEl = document.getElementById('stat-streak');
+      const bestStreakEl = document.getElementById('stat-best-streak');
+      const modeSubEl = document.getElementById('stat-mode-sub');
+
+      if (progressEl) progressEl.textContent = `${answeredCount} / ${total}`;
+      if (progressSubEl) {
+        progressSubEl.textContent = total === 0
+          ? `無符合題目`
+          : (appState.isFinished ? `已完成結算` : `目前第 ${appState.currentIndex + 1} 題`);
+      }
+
+      if (accuracyEl) {
+        accuracyEl.textContent = answeredCount > 0
+          ? `${Math.round((correctCount / answeredCount) * 100)}%`
+          : `—`;
+      }
+      if (scoreSubEl) scoreSubEl.textContent = `答對 ${correctCount} 題・答錯 ${wrongCount} 題`;
+      if (streakEl) streakEl.textContent = String(appState.streak);
+      if (bestStreakEl) bestStreakEl.textContent = `本次最佳連對 ${appState.bestStreak} 題`;
+      if (modeSubEl) {
+        modeSubEl.textContent = appState.selectedOrder === 'random' ? `隨機抽題模式` : `順序練習模式`;
+      }
+
+      const correctPct = total > 0 ? (correctCount / total) * 100 : 0;
+      const wrongPct = total > 0 ? (wrongCount / total) * 100 : 0;
+      const donePct = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
+
+      const segC = document.getElementById('seg-correct');
+      const segW = document.getElementById('seg-wrong');
+      const track = document.getElementById('progress-track');
+      const pctText = document.getElementById('progress-pct-text');
+
+      if (segC) segC.style.width = `${correctPct}%`;
+      if (segW) segW.style.width = `${wrongPct}%`;
+      if (track) track.setAttribute('aria-valuenow', String(donePct));
+      if (pctText) pctText.textContent = `完成度 ${donePct}%`;
+    }
+
+    function renderQuestionCard() {
+      const total = appState.sessionQuestions.length;
+      const item = appState.sessionQuestions[appState.currentIndex];
+      if (!item) return;
+      const q = item.raw;
+      const ans = appState.answers[q.id];
+
+      const idBadge = document.getElementById('q-id-badge');
+      const topicBadge = document.getElementById('q-topic-badge');
+      const unitBadge = document.getElementById('q-unit-badge');
+      const diffBadge = document.getElementById('q-diff-badge');
+      const idxLabel = document.getElementById('q-index-label');
+      const promptEl = document.getElementById('q-prompt');
+
+      if (idBadge) idBadge.textContent = q.id;
+      if (topicBadge) topicBadge.textContent = q.topic;
+      if (unitBadge) unitBadge.textContent = q.unitName;
+      if (diffBadge) diffBadge.textContent = q.difficulty;
+      const numStr = appState.currentIndex + 1 < 10 ? `0${appState.currentIndex + 1}` : `${appState.currentIndex + 1}`;
+      const totStr = total < 10 ? `0${total}` : `${total}`;
+      if (idxLabel) idxLabel.textContent = `QUESTION ${numStr} OF ${totStr}`;
+      if (promptEl) promptEl.textContent = q.question;
+
+      const listEl = document.getElementById('options-list');
+      if (listEl) {
+        listEl.innerHTML = '';
+        item.displayOrder.forEach(function(origIdx, displayIdx) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn';
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('data-display-idx', String(displayIdx));
+
+          let badgeHtml = '';
+          if (ans) {
+            btn.disabled = true;
+            const isThisCorrect = origIdx === q.correctIndex;
+            const isThisSelected = origIdx === ans.selectedOriginalIdx;
+            btn.setAttribute('aria-checked', isThisSelected ? 'true' : 'false');
+            if (isThisCorrect) {
+              btn.classList.add('is-correct');
+              badgeHtml = `<span class="option-badge">✓ 正確答案</span>`;
+            } else if (isThisSelected) {
+              btn.classList.add('is-wrong');
+              badgeHtml = `<span class="option-badge">✕ 您的選擇</span>`;
+            } else {
+              btn.classList.add('is-dimmed');
+            }
+          } else {
+            btn.setAttribute('aria-checked', 'false');
+            btn.onclick = function() { submitOption(displayIdx); };
+          }
+
+          btn.innerHTML = `
+            <span class="option-key">${LETTERS[displayIdx]}</span>
+            <span class="option-text">${q.options[origIdx]}</span>
+            ${badgeHtml}
+          `;
+          listEl.appendChild(btn);
+        });
+      }
+
+      /* Feedback Panel */
+      const fbPanel = document.getElementById('feedback-panel');
+      const fbVerdict = document.getElementById('feedback-verdict');
+      const fbSummary = document.getElementById('feedback-summary');
+      const notesList = document.getElementById('option-notes');
+
+      if (fbPanel && fbVerdict && fbSummary && notesList) {
+        if (ans) {
+          fbPanel.className = `feedback-panel is-visible ${ans.isCorrect ? 'is-correct' : 'is-wrong'}`;
+          const correctDisplayIdx = item.displayOrder.indexOf(q.correctIndex);
+          const correctLetter = LETTERS[correctDisplayIdx];
+          if (ans.isCorrect) {
+            fbVerdict.className = 'feedback-verdict is-correct';
+            fbVerdict.textContent = `答對了！正確答案為 ${correctLetter}`;
+          } else {
+            const chosenDisplayIdx = item.displayOrder.indexOf(ans.selectedOriginalIdx);
+            fbVerdict.className = 'feedback-verdict is-wrong';
+            fbVerdict.textContent = `答錯了（您選了 ${LETTERS[chosenDisplayIdx]}），正確答案為 ${correctLetter}`;
+          }
+          fbSummary.textContent = q.summary;
+
+          notesList.innerHTML = '';
+          item.displayOrder.forEach(function(origIdx, displayIdx) {
+            const li = document.createElement('li');
+            const isRight = origIdx === q.correctIndex;
+            li.innerHTML = `
+              <span class="note-tag ${isRight ? 'note-tag--right' : ''}">${LETTERS[displayIdx]}</span>
+              <span>${q.optionNotes[origIdx]}</span>
+            `;
+            notesList.appendChild(li);
+          });
+        } else {
+          fbPanel.className = 'feedback-panel';
+        }
+      }
+
+      /* Navigation Buttons */
+      const prevBtn = document.getElementById('btn-prev-q');
+      const nextLabel = document.getElementById('btn-next-label');
+      if (prevBtn) prevBtn.disabled = appState.currentIndex === 0;
+      if (nextLabel) {
+        nextLabel.textContent = appState.currentIndex === total - 1 ? '查看結算報告' : '下一題';
+      }
+    }
+
+    function renderResultsPanel() {
+      const total = appState.sessionQuestions.length;
+      let correct = 0;
+      const topicStats = {};
+      ['基礎概念', '模型原理', '實務操作', '應用與倫理'].forEach(function(t) {
+        topicStats[t] = { correct: 0, total: 0 };
+      });
+      const wrongItems = [];
+
+      appState.sessionQuestions.forEach(function(item, idx) {
+        const q = item.raw;
+        const ans = appState.answers[q.id];
+        if (!topicStats[q.topic]) topicStats[q.topic] = { correct: 0, total: 0 };
+        topicStats[q.topic].total += 1;
+        if (ans && ans.isCorrect) {
+          correct += 1;
+          topicStats[q.topic].correct += 1;
+        } else {
+          wrongItems.push({ index: idx + 1, item: item, ans: ans });
+        }
+      });
+
+      const score = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const scoreEl = document.getElementById('res-score');
+      const titleEl = document.getElementById('res-grade-title');
+      const metaEl = document.getElementById('res-summary-meta');
+      const scopeTagEl = document.getElementById('res-scope-tag');
+
+      if (scoreEl) scoreEl.textContent = String(score);
+      if (scopeTagEl) {
+        scopeTagEl.textContent = appState.selectedUnit !== 'all'
+          ? `單元 ${appState.selectedUnit}`
+          : (appState.selectedTopic === 'all' ? '全範圍綜合測驗' : appState.selectedTopic);
+      }
+
+      let gradeText = '建議重溫核心觀念並再測一次';
+      if (score >= 90) gradeText = '表現優異！具備紮實的生成式 AI 專業素養';
+      else if (score >= 75) gradeText = '成績良好，多數單元觀念皆已掌握';
+      else if (score >= 60) gradeText = '通過基準，可針對弱點主題加強演練';
+
+      if (titleEl) titleEl.textContent = gradeText;
+      if (metaEl) {
+        metaEl.textContent = `共 ${total} 題，答對 ${correct} 題、答錯或未答 ${wrongItems.length} 題，最佳連續答對 ${appState.bestStreak} 題，作答耗時 ${formatTime(appState.elapsedSeconds)}。`;
+      }
+
+      /* Topic Breakdown Bars */
+      const breakdownEl = document.getElementById('res-topic-breakdown');
+      if (breakdownEl) {
+        breakdownEl.innerHTML = '';
+        Object.keys(topicStats).forEach(function(topicName) {
+          const st = topicStats[topicName];
+          if (st.total === 0) return;
+          const pct = Math.round((st.correct / st.total) * 100);
+          const row = document.createElement('div');
+          row.className = 'breakdown-row';
+          row.innerHTML = `
+            <span style="font-size:0.875rem;">${topicName}</span>
+            <div class="breakdown-track"><div class="breakdown-fill" style="width:${pct}%"></div></div>
+            <span class="breakdown-stat">${st.correct}/${st.total} (${pct}%)</span>
+          `;
+          breakdownEl.appendChild(row);
+        });
+      }
+
+      /* Wrong Items List */
+      const wrongListEl = document.getElementById('res-wrong-list');
+      const wrongCountLabel = document.getElementById('res-wrong-count-label');
+      const retryWrongBtn = document.getElementById('btn-retry-session-wrong');
+
+      if (wrongCountLabel) wrongCountLabel.textContent = `${wrongItems.length} ITEMS`;
+      if (retryWrongBtn) {
+        retryWrongBtn.style.display = wrongItems.length > 0 ? 'inline-flex' : 'none';
+      }
+
+      if (wrongListEl) {
+        wrongListEl.innerHTML = '';
+        if (wrongItems.length === 0) {
+          wrongListEl.innerHTML = `<div class="wrong-item" style="border-left-color: var(--tertiary);"><p class="wrong-item__q">本次測驗全數答對，沒有任何錯題！</p><p class="wrong-item__exp">您可以切換其他單元主題或提高難易度繼續挑戰。</p></div>`;
+        } else {
+          wrongItems.forEach(function(entry) {
+            const q = entry.item.raw;
+            const ans = entry.ans;
+            const chosenText = ans ? q.options[ans.selectedOriginalIdx] : '未作答';
+            const correctText = q.options[q.correctIndex];
+            const div = document.createElement('div');
+            div.className = 'wrong-item';
+            div.innerHTML = `
+              <div style="display:flex; gap:var(--space-sm); align-items:center;">
+                <span class="tag tag--mono">${q.id}</span>
+                <span class="tag">${q.topic}</span>
+                <span class="zh-label">第 ${entry.index} 題</span>
+              </div>
+              <p class="wrong-item__q">${q.question}</p>
+              <div class="wrong-item__ans">
+                <span class="ans-bad">您的作答：${chosenText}</span>
+                <span class="ans-good">正確答案：${correctText}</span>
+              </div>
+              <p class="wrong-item__exp">${q.summary}</p>
+            `;
+            wrongListEl.appendChild(div);
+          });
+        }
+      }
+    }
+
+    function renderSidebar() {
+      const total = appState.sessionQuestions.length;
+      const navGrid = document.getElementById('nav-grid');
+      const navLabel = document.getElementById('nav-answered-label');
+      let answered = 0;
+
+      if (navGrid) {
+        navGrid.innerHTML = '';
+        appState.sessionQuestions.forEach(function(item, idx) {
+          const ans = appState.answers[item.raw.id];
+          if (ans) answered += 1;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'nav-cell';
+          btn.textContent = String(idx + 1);
+          btn.setAttribute('aria-label', `前往第 ${idx + 1} 題`);
+
+          if (!appState.isFinished && idx === appState.currentIndex) {
+            btn.classList.add('is-current');
+          } else if (ans) {
+            btn.classList.add(ans.isCorrect ? 'is-correct' : 'is-wrong');
+          }
+
+          btn.onclick = function() { jumpToQuestion(idx); };
+          navGrid.appendChild(btn);
+        });
+      }
+      if (navLabel) navLabel.textContent = `${answered} / ${total}`;
+
+      /* Session Topic Mix */
+      const mixEl = document.getElementById('session-mix-list');
+      if (mixEl) {
+        const counts = {};
+        appState.sessionQuestions.forEach(function(item) {
+          const t = item.raw.topic;
+          counts[t] = (counts[t] || 0) + 1;
+        });
+        mixEl.innerHTML = '';
+        if (total === 0) {
+          mixEl.innerHTML = `<p class="history-empty">尚無題組。</p>`;
+        } else {
+          Object.keys(counts).forEach(function(topicName) {
+            const pct = Math.round((counts[topicName] / total) * 100);
+            const row = document.createElement('div');
+            row.className = 'breakdown-row';
+            row.style.gridTemplateColumns = '78px minmax(0, 1fr) 48px';
+            row.innerHTML = `
+              <span style="font-size:0.8125rem;">${topicName}</span>
+              <div class="breakdown-track" style="height:10px;"><div class="breakdown-fill" style="width:${pct}%"></div></div>
+              <span class="breakdown-stat">${counts[topicName]}題</span>
+            `;
+            mixEl.appendChild(row);
+          });
+        }
+      }
+    }
+
+    function renderHistoryList() {
+      const listEl = document.getElementById('history-list');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      if (!appState.history || appState.history.length === 0) {
+        listEl.innerHTML = `<li class="history-empty">完成一次測驗後，成績與主題表現會自動保存於此。</li>`;
+        return;
+      }
+      appState.history.slice(0, 5).forEach(function(h) {
+        const li = document.createElement('li');
+        li.className = 'history-item';
+        li.innerHTML = `
+          <div>
+            <div style="font-weight:500;">${h.scopeLabel}</div>
+            <div class="mono-label" style="font-size:0.7rem;">${h.dateStr}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-family:var(--font-label); font-weight:600; color:${h.score >= 60 ? 'var(--tertiary)' : 'var(--error)'};">${h.score} 分</div>
+            <div class="mono-label" style="font-size:0.7rem;">${h.correct}/${h.total}</div>
+          </div>
+        `;
+        listEl.appendChild(li);
+      });
+    }
+
+    function renderSavedSummaryTag() {
+      const tag = document.getElementById('saved-summary-tag');
+      if (!tag) return;
+      if (!appState.history || appState.history.length === 0) {
+        tag.textContent = `尚未累積測驗紀錄`;
+        return;
+      }
+      const best = appState.history.reduce(function(acc, cur) {
+        return cur.score > acc ? cur.score : acc;
+      }, 0);
+      tag.textContent = `已完測 ${appState.history.length} 回・最高 ${best} 分`;
+    }
+
+    function renderWrongBookButton() {
+      const btn = document.getElementById('btn-wrong-book');
+      const countEl = document.getElementById('wrong-book-count');
+      if (!btn || !countEl) return;
+      const cnt = appState.wrongBookIds ? appState.wrongBookIds.length : 0;
+      countEl.textContent = String(cnt);
+      btn.style.display = cnt > 0 ? 'inline-flex' : 'none';
+    }
+
+    function renderBlueprintTable() {
+      const tbody = document.getElementById('blueprint-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      UNITS.forEach(function(u) {
+        const curatedCount = QUESTION_BANK.filter(function(q) { return q.unitId === u.id; }).length;
+        const tr = document.createElement('tr');
+        tr.setAttribute('data-unit-id', String(u.id));
+        tr.innerHTML = `
+          <td class="mono-label">${u.code}</td>
+          <td><button type="button" class="unit-filter-link" onclick="filterByBlueprintUnit(${u.id})">${u.name}</button></td>
+          <td>${u.topic}</td>
+          <td class="num-col">${u.basic}</td>
+          <td class="num-col">${u.adv}</td>
+          <td class="num-col">${u.total}</td>
+          <td class="num-col">${curatedCount}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* Export & Reset (No alert/confirm/prompt) */
+    function exportQuizHistoryCsv() {
+      if (!appState.history || appState.history.length === 0) {
+        showNotice(`目前尚無已結算的測驗紀錄可供匯出，請先完成一回測驗。`, 'error');
+        return;
+      }
+      const lines = ['日期時間,測驗範圍,分數,答對題數,總題數,作答秒數'];
+      appState.history.forEach(function(h) {
+        const safeScope = String(h.scopeLabel).replace(/,/g, ' ');
+        lines.push(`${h.dateStr},${safeScope},${h.score},${h.correct},${h.total},${h.durationSec}`);
+      });
+      const csvContent = `\uFEFF${lines.join('\n')}`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: 'ai_genai_quiz_history.csv'
+        });
+        showNotice(`已匯出 ${appState.history.length} 筆測驗成績紀錄（ai_genai_quiz_history.csv）。`, 'positive');
+      } else {
+        showNotice(`目前環境未提供檔案下載介面，請於 Gemini Notebook 檢視器中使用匯出功能。`, 'error');
+      }
+    }
+
+    function handleResetHistory(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.classList.remove('btn--danger-outline');
+        btn.classList.add('btn--armed');
+        const span = btn.querySelector('span');
+        if (span) span.textContent = '再次點擊確認清除';
+        setTimeout(function() {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.classList.remove('btn--armed');
+            btn.classList.add('btn--danger-outline');
+            const s = btn.querySelector('span');
+            if (s) s.textContent = '清除學習紀錄';
+          }
+        }, 4000);
+        return;
+      }
+
+      btn.dataset.armed = 'false';
+      btn.classList.remove('btn--armed');
+      btn.classList.add('btn--danger-outline');
+      const span = btn.querySelector('span');
+      if (span) span.textContent = '清除學習紀錄';
+
+      appState.history = [];
+      appState.wrongBookIds = [];
+      persistAppState();
+      renderWrongBookButton();
+      renderHistoryList();
+      renderSavedSummaryTag();
+      showNotice(`已清除所有歷史測驗紀錄與錯題本。`, 'positive');
+    }
+
+    /* Keyboard Shortcuts */
+    function handleKeyDown(e) {
+      if (e.target && (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+        return;
+      }
+      if (appState.isFinished || appState.sessionQuestions.length === 0) return;
+
+      const key = e.key.toUpperCase();
+      if (key === '1' || key === 'A') { submitOption(0); }
+      else if (key === '2' || key === 'B') { submitOption(1); }
+      else if (key === '3' || key === 'C') { submitOption(2); }
+      else if (key === '4' || key === 'D') { submitOption(3); }
+      else if (e.key === 'ArrowLeft') { goPrevQuestion(); }
+      else if (e.key === 'ArrowRight') { goNextQuestion(); }
+      else if (e.key === 'Enter') {
+        const curItem = appState.sessionQuestions[appState.currentIndex];
+        if (curItem && appState.answers[curItem.raw.id]) {
+          goNextQuestion();
+        }
+      }
+    }
+
+    /* Persistence with notebookAppApi */
+    async function persistAppState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        const sessionIds = appState.sessionQuestions.map(function(item) {
+          return { id: item.raw.id, displayOrder: item.displayOrder };
+        });
+        await window.notebookAppApi.setAppState({
+          selectedTopic: appState.selectedTopic,
+          selectedUnit: appState.selectedUnit,
+          selectedDifficulty: appState.selectedDifficulty,
+          selectedCount: appState.selectedCount,
+          selectedOrder: appState.selectedOrder,
+          sessionIds: sessionIds,
+          currentIndex: appState.currentIndex,
+          answers: appState.answers,
+          isFinished: appState.isFinished,
+          streak: appState.streak,
+          bestStreak: appState.bestStreak,
+          elapsedSeconds: appState.elapsedSeconds,
+          wrongBookIds: appState.wrongBookIds,
+          history: appState.history
+        });
+      } catch (err) {
+        /* Fail silently in standalone preview if shim isn't attached */
+      }
+    }
+
+    async function restoreFromAppState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.getAppState !== 'function') {
+        return false;
+      }
+      try {
+        const saved = await window.notebookAppApi.getAppState();
+        if (!saved) return false;
+
+        if (saved.selectedTopic) appState.selectedTopic = saved.selectedTopic;
+        if (saved.selectedUnit) appState.selectedUnit = saved.selectedUnit;
+        if (saved.selectedDifficulty) appState.selectedDifficulty = saved.selectedDifficulty;
+        if (saved.selectedCount) appState.selectedCount = saved.selectedCount;
+        if (saved.selectedOrder) appState.selectedOrder = saved.selectedOrder;
+        if (Array.isArray(saved.wrongBookIds)) appState.wrongBookIds = saved.wrongBookIds;
+        if (Array.isArray(saved.history)) appState.history = saved.history;
+
+        const unitEl = document.getElementById('select-unit');
+        const diffEl = document.getElementById('select-difficulty');
+        const countEl = document.getElementById('select-count');
+        const orderEl = document.getElementById('select-order');
+        if (unitEl) unitEl.value = appState.selectedUnit;
+        if (diffEl) diffEl.value = appState.selectedDifficulty;
+        if (countEl) countEl.value = appState.selectedCount;
+        if (orderEl) orderEl.value = appState.selectedOrder;
+
+        const tabs = document.querySelectorAll('#topic-tabs .topic-tab');
+        tabs.forEach(function(tab) {
+          const isMatch = tab.getAttribute('data-topic') === appState.selectedTopic;
+          tab.classList.toggle('is-active', isMatch);
+          tab.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+
+        if (Array.isArray(saved.sessionIds) && saved.sessionIds.length > 0) {
+          const restoredQs = [];
+          saved.sessionIds.forEach(function(entry) {
+            const found = QUESTION_BANK.find(function(q) { return q.id === entry.id; });
+            if (found) {
+              restoredQs.push({
+                raw: found,
+                displayOrder: Array.isArray(entry.displayOrder) && entry.displayOrder.length === 4
+                  ? entry.displayOrder
+                  : [0, 1, 2, 3]
+              });
+            }
+          });
+          if (restoredQs.length > 0) {
+            appState.sessionQuestions = restoredQs;
+            appState.currentIndex = Math.min(saved.currentIndex || 0, restoredQs.length - 1);
+            appState.answers = saved.answers || {};
+            appState.isFinished = Boolean(saved.isFinished);
+            appState.streak = saved.streak || 0;
+            appState.bestStreak = saved.bestStreak || 0;
+            appState.elapsedSeconds = saved.elapsedSeconds || 0;
+            restartTimer();
+            return true;
+          }
+        }
+      } catch (err) {
+        return false;
+      }
+      return false;
+    }
+
+    /* Initialization */
+    async function initApp() {
+      renderBlueprintTable();
+      document.addEventListener('keydown', handleKeyDown);
+
+      const restored = await restoreFromAppState();
+      updateFilterPreview();
+      if (restored) {
+        startFilteredQuiz(true);
+      } else {
+        startFilteredQuiz(false);
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
